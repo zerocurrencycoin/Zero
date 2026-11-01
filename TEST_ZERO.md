@@ -1,8 +1,6 @@
 # TEST_ZERO
 
-Test the Zero full node: the merge gate, the release test run, held scripts, and operational checks on scratch data. Contributors need Run through Held scripts; maintainers also need Release bar and Operational checks. Tier membership lives in the arrays of `qa/pull-tester/rpc-tests.sh`.
-
-Prerequisite: a build per BUILD_ZERO "Build", with `src/zerod` and the test binaries.
+Needs a build per BUILD_ZERO "Build".
 
 ---
 
@@ -15,13 +13,11 @@ Prerequisite: a build per BUILD_ZERO "Build", with `src/zerod` and the test bina
 | Full suite with the ELF hardening checks (Linux) | `./contrib/run-tests.sh --suite` |
 | C++ only | `./contrib/run-tests.sh --no-python --strict` |
 | One tier | `./qa/pull-tester/rpc-tests.sh -A` (or `-B`, `-E`, `-L`, `-Bfail`, `-Efail`) |
-| One RPC script | `./qa/pull-tester/rpc-tests.sh <basename>` |
+| One RPC script | `./qa/pull-tester/rpc-tests.sh <basename>`; outside the runner: `qa/rpc-tests/README.md` |
 
-Without `--strict`, `run-tests.sh` prints `WARNING` and exits 0 after a failed step; with it, it exits 1. A script that calls `skip_test` exits 0 without running. Logs are in `.build/test-logs/`.
+`--strict` makes a failed step exit 1; without it `run-tests.sh` prints `WARNING` and exits 0. A script that calls `skip_test` exits 0 without running. Logs and `<stamp>-rpc-times.csv`, the seconds per RPC script, are in `.build/test-logs/`. On ARM64 macOS the serial release run takes 1,355 s of RPC scripts (Tier A 98 s), with Boost 88 s and GTest 47 s in parallel; regenerate from `<stamp>-rpc-times.csv`.
 
-`rpc-tests.sh` runs each script with `$PYTHON`, or with its `python3` shebang. The RPC cache `<repo>/cache/` is gitignored and rebuilt to height 725 when missing. Running a script on its own, with framework options such as `--nocleanup`: `qa/rpc-tests/README.md`.
-
-Each script process takes 8 P2P ports in 24000-26999 and 8 RPC ports in 27000-29999 at offset `8 * pid % 2991` (`p2p_port`, `rpc_port` in `test_framework/util.py`, the Bitcoin Core layout). Scripts whose PIDs differ by less than 373 do not collide, so scripts can run in parallel. Run the gates serially: `--jobs` above 1 can hang `paymentdisclosure`.
+Scripts run with `$PYTHON` or their `python3` shebang. The RPC cache `<repo>/cache/` is rebuilt to height 725 when missing. Each script process takes 8 P2P ports in 24000-26999 and 8 RPC ports in 27000-29999 at offset `8 * pid % 2991` (`p2p_port`, `rpc_port` in `test_framework/util.py`), so scripts whose PIDs differ by less than 373 can run in parallel. `--jobs` parallelizes Tier A only; run the gates serially, because `--jobs` above 1 is reported to hang `paymentdisclosure`.
 
 ---
 
@@ -29,12 +25,12 @@ Each script process takes 8 P2P ports in 24000-26999 and 8 RPC ports in 27000-29
 
 | Layer | Entry | In the merge gate |
 |-------|-------|-------------------|
-| Utilities, secp256k1, univalue, symbols | `src/test/bitcoin-util-test.py`, `make check`, `check-symbols`, `check-security` | Yes (`--quick` runs only these) |
-| GTest | `src/zero-gtest` | Yes, except `WalletTests.CachedWitnessesCleanIndex` and the three Sprout-proof tests in `GTEST_SPROUT_PROOF`, which no mode runs |
+| Utilities, secp256k1, univalue, symbols | `src/test/bitcoin-util-test.py`, `make check`, `check-symbols`, `check-security` | Yes; `--quick` runs only these |
+| GTest | `src/zero-gtest` | Yes, except `WalletTests.CachedWitnessesCleanIndex` and the Sprout-proof tests in `GTEST_SPROUT_PROOF`, which no mode runs |
 | Boost | `src/test/test_bitcoin` | Yes |
 | Python RPC | `qa/pull-tester/rpc-tests.sh` | Tier A |
-| Full suite | `qa/zcash/full_test_suite.py` | No; `--suite` only, ELF stages skipped on macOS |
-| Operational | `contrib/ops-validate.sh` | No; Release bar requires `short` |
+| Full suite | `qa/zcash/full_test_suite.py` | No; `--suite`, ELF stages skipped on macOS |
+| Operational | `contrib/ops-validate.sh` | No; the release bar requires `short` |
 
 The C++ gate filters are in `qa/zcash/test_filters.sh`.
 
@@ -42,30 +38,28 @@ The C++ gate filters are in `qa/zcash/test_filters.sh`.
 
 ## Tiers
 
-| Tier | Group | Flag | Runs in |
-|------|-------|------|---------|
-| A | gate | `-A` | Merge gate and release test run |
-| B | pass | `-B` | Release test run (`txn_doublespend` runs twice) |
-| E | pass | `-E` | Release test run |
-| L | large | `-L` | Only on request: `zerod` peak RSS 3 to 4 GiB, 1 to 4 minutes per script |
-| Bfail | debug, retired | `-Bfail` | Diagnostic only: scripts to port, then Sprout-era scripts |
-| Efail | fail | `-Efail` | Diagnostic only; `-rpcfail` runs `-Bfail` then `-Efail` |
+| Tier | Flag | Runs in |
+|------|------|---------|
+| A | `-A` | Merge gate and release test run |
+| B | `-B` | Release test run; `txn_doublespend` runs twice |
+| E | `-E` | Release test run |
+| L | `-L` | On request only: `zerod` peak RSS 3 to 4 GiB, 1 to 4 minutes per script |
+| Bfail | `-Bfail` | Diagnostic: scripts to port, then Sprout-era scripts |
+| Efail | `-Efail` | Diagnostic; `-rpcfail` runs `-Bfail` then `-Efail` |
 
-`qa/rpc-tests/test_tier_inventory.csv` lists the scripts per tier. After every tier change, regenerate it in the same change set:
+Tier membership is in the arrays of `qa/pull-tester/rpc-tests.sh`. A held script moves to a pass tier after five clean serial runs. After a tier change, regenerate the inventory in the same change:
 
 ```bash
 ./qa/pull-tester/rpc-tests.sh -list-csv qa/rpc-tests/test_tier_inventory.csv
 ```
 
-A held script moves to a pass tier after five clean serial runs.
-
 ---
 
 ## Writing tests for Zero
 
-Regtest coinbase matures after `COINBASE_MATURITY` = 720 blocks and the RPC cache tip is `CACHE_TIP` = 725; Zcash tests assume 100 and 200. Write heights relative to `CACHE_TIP` or the current tip, and place upgrade activation relative to `COINBASE_MATURITY`. For spendable coinbase use `mine_until_mature`, `ensure_coinbase_utxos`, and `get_coinbase_address`; for amounts use `block_subsidy`, `miner_share`, and `dev_fee_share` with `REGTEST_HALVING` (they cover the regtest development fee window, heights 1000 to 1500). Heights in raw transactions are 4-byte little-endian. All helpers are in `qa/rpc-tests/test_framework/util.py`.
+Regtest coinbase matures after `COINBASE_MATURITY` = 720 blocks, and the cache tip is `CACHE_TIP` = 725; Zcash tests assume 100 and 200. Write heights relative to `CACHE_TIP` or the current tip, and upgrade activations relative to `COINBASE_MATURITY`. Helpers in `qa/rpc-tests/test_framework/util.py`: `mine_until_mature`, `ensure_coinbase_utxos`, and `get_coinbase_address` for spendable coinbase; `block_subsidy`, `miner_share`, and `dev_fee_share` with `REGTEST_HALVING` for amounts, covering the regtest development fee window at heights 1000 to 1500. Heights in raw transactions are 4-byte little-endian.
 
-Equihash: Boost `equihash_tests` checks the mainnet (192,7) genesis and height-1 headers and the regtest (48,5) vectors in `src/test/data/`. A failing vector means `chainparams.cpp`, `pow.cpp`, or `CheckEquihashSolution` drifted: fix that code, never the parameters or the `ZERO_PoW` personalization, which would fork the node off mainnet. The Python solver (`test_framework/equihash.py`) solves (48,5) only and uses the `ZcashPoW` personalization, so blocks it solves fail on the node.
+Boost `equihash_tests` checks the mainnet (192,7) genesis and height-1 headers and the regtest (48,5) vectors in `src/test/data/`. A failing vector means `chainparams.cpp`, `pow.cpp`, or `CheckEquihashSolution` drifted: fix that code, never the parameters or the `ZERO_PoW` personalization, which would fork the node off mainnet. The Python solver `test_framework/equihash.py` solves only (48,5) with the `ZcashPoW` personalization, so its blocks fail on the node.
 
 ---
 
@@ -78,49 +72,49 @@ Blockers from single serial runs on macOS.
 | Height 200 | `wallet_addresses`, `rescan_import`, `reorg_limit`, `wallet_listnotes`, `wallet_sapling` | Assert `getblockcount() == 200` on the 725-block cache |
 | Absolute heights | `wallet_listreceived` | `generate_and_sync` targets absolute heights at or below the cache tip |
 | Clean chain below maturity | `wallet_changeaddresses`, `wallet_persistence`, `finalsaplingroot`, `shorter_block_times` | Mine 0 to 200 blocks on a clean chain, then need a coinbase that matures at 720 |
-| Python-solved blocks | `bip65-cltv-p2p`, `bipdersig-p2p`, `invalidblockrequest`, `p2p-acceptblock` | Comptool and mininode blocks fail `CheckEquihashSolution` and `CheckProofOfWork` (personalization, see Writing tests for Zero) |
-| GBT proposals | `getblocktemplate_proposals` | `template_to_bytes` builds a block the node rejects with "Block decode failed" |
+| Python-solved blocks | `bip65-cltv-p2p`, `bipdersig-p2p`, `invalidblockrequest`, `p2p-acceptblock` | Blocks fail `CheckEquihashSolution` and `CheckProofOfWork`: personalization, section "Writing tests for Zero" |
+| GBT proposals | `getblocktemplate_proposals` | `template_to_bytes` builds a block rejected as "Block decode failed" |
 | Fee estimate | `smartfees` | Pays to Bitcoin P2SH addresses, rejected as "Invalid Zero address" |
-| Fork warnings | `hardforkdetection`, `forknotify` | `-blockversion=2` is below the minimum version 4; the node issues no warning for up-version blocks |
-| Obsolete | `pruning` | Needs `-prune`, which Zero does not have; kept as the upstream reference |
-| Retired Sprout | `prioritisetransaction`, `wallet_treestate`, `wallet_overwintertx`, `mergetoaddress_sprout`, `sprout_sapling_migration`, `turnstile`, `zcjoinsplit`, `zcjoinsplitdoublespend` | Sprout-era or manual testnet; `zcjoinsplit*` need a build with `-DENABLE_ZCRAW_RPC` |
+| Fork warnings | `hardforkdetection`, `forknotify` | `-blockversion=2` is below the minimum 4; no warning for up-version blocks |
+| Obsolete | `pruning` | Needs `-prune`, which Zero lacks; upstream reference |
+| Retired Sprout | `prioritisetransaction`, `wallet_treestate`, `wallet_overwintertx`, `mergetoaddress_sprout`, `sprout_sapling_migration`, `turnstile`, `zcjoinsplit`, `zcjoinsplitdoublespend` | Sprout-era or manual testnet; `zcjoinsplit*` need `-DENABLE_ZCRAW_RPC` |
 | GTest | `WalletTests.CachedWitnessesCleanIndex` | Needs a reindex-style `pcoinsTip` and blocks on disk; run with `--fail` |
 
 ---
 
 ## Release bar
 
-A test run proves one OS. On the release commit, built per BUILD_ZERO "Build" on the hosts in BUILD_ZERO "Scope":
+On the release commit, on each build host in BUILD_ZERO "Scope"; a run proves only its own OS.
 
 | Check | macOS ARM64 | Linux x86_64 | Windows |
 |-------|-------------|--------------|---------|
-| `./contrib/run-tests.sh --all`, summary clean | Required | Required, with `python3-zmq` so `zmq_test.py` runs | No runner; one start of `zerod.exe`, under Wine by `release-win.sh` or on Windows; without it, the Windows archives leave the release |
+| `./contrib/run-tests.sh --all`, summary clean | Required | Required, with `python3-zmq` for `zmq_test.py` | One start of `zerod.exe`, by `release-win.sh` under Wine or on Windows; without it the Windows archive leaves the release |
 | `--suite` | ELF stages skipped | Optional | -- |
 | `./contrib/ops-validate.sh short`; `live` when a node runs on the operator datadir | Required | Required | -- |
-| Zerowallet check (Operational checks) | Manual | Manual if used | Manual if used |
+| Zerowallet, section "Operational checks" | Manual | Manual if used | Manual if used |
 
-Record each artifact's hashes and signatures as present or missing. Which OS gates are hard blocks is decided per release. Release steps: BUILD_ZERO "Release".
+Which OS gates block a release is decided per release.
 
 ---
 
 ## Operational checks
 
-`contrib/ops-validate.sh` runs `zerod` on scratch data, `/tmp/zero-ops-validate` (RPC 23941) and `/tmp/zero-ops-eq` (RPC 23951), isolated (`-listen=0 -connect=0 -maxconnections=0`), so it has no peers and does not sync. It refuses the operator datadir without `--force` and RPC ports 23801-23820. The node runs with `-disablewallet` unless `--wallet=PATH`, `p0`, `p1`, or `fat` is given; `reindex` and `rescan` copy that wallet in, other commands start a new empty one. `live` only reads the operator node over RPC.
+`contrib/ops-validate.sh` runs `zerod` isolated (`-listen=0 -connect=0 -maxconnections=0`, no peers, no sync) on scratch data: `/tmp/zero-ops-validate` (RPC 23941) and `/tmp/zero-ops-eq` (RPC 23951). It refuses the operator datadir without `--force`, and RPC ports 23801-23820. The node runs with `-disablewallet` unless `--wallet=PATH`, `p0`, `p1`, or `fat` is given; `reindex` and `rescan` copy that wallet in, other commands create an empty one. `live` only reads the operator node over RPC.
 
 | Commands | Needs | Use when |
 |----------|-------|----------|
-| `equihash`, `verifyeq`, `solveeq`, `mine` | Built binaries | A change to PoW, mining, or Equihash code; `solveeq` for timing only |
+| `equihash`, `verifyeq`, `solveeq`, `mine` | Built binaries | PoW, mining, or Equihash changes; `solveeq` for timing only |
 | `smoke`, `short`, `cold`, `restart`, `attach`, `stop` | Built binaries | Every release candidate (`short`); startup or shutdown changes |
-| `live` | A node running on the operator datadir | Release candidate check against real data |
-| `copy`, `reindex`, `rescan`, `bootstrap` | Source datadir stopped; snapshot archives or a `bootstrap.dat` copy | Changes to reindex, import, rescan, index settings, or wallet sync |
+| `live` | A node on the operator datadir | Release candidate against real data |
+| `copy`, `reindex`, `rescan`, `bootstrap` | Stopped source datadir; snapshot archives or a `bootstrap.dat` copy | Reindex, import, rescan, index settings, or wallet sync changes |
 
-`mine` generates on regtest (48,5) and never mines mainnet; `verifyeq` and `solveeq` time mainnet (192,7) with `zcbenchmark`. Mainnet CPU mining: README "Optional CPU mining".
+`mine` generates on regtest (48,5), never on mainnet. `verifyeq` and `solveeq` time (192,7) with `zcbenchmark`, which cannot select the tromp solver; tromp runs only in the mainnet miner (README "Optional CPU mining").
 
-**Zerowallet.** No UI harness in this tree. Two steps, without sending:
+**Zerowallet.** Without sending:
 
 | Step | Node | Checks |
 |------|------|--------|
-| Connection | `ops-validate.sh cold zerowallet keep --wallet=PATH`, `attach`, then `stop` | Connection with the RPC credentials in `/tmp/zero-ops-validate/zero.conf`, new addresses, error dialogs |
-| History and sync | A synced datadir copy configured by `contrib/zero-conf.sh zerowallet`, `port` and `rpcport` changed from the defaults in ZERO_COIN "Ports", with a disposable wallet copy | History, and the spinner reaching the peers' tip; an idle spinner does not prove sync |
+| Connection | `ops-validate.sh cold zerowallet keep --wallet=PATH`, `attach`, then `stop` | Connection with the credentials in `/tmp/zero-ops-validate/zero.conf`, new addresses, error dialogs |
+| History and sync | A synced datadir copy from `contrib/zero-conf.sh zerowallet` with non-default `port` and `rpcport`, and a disposable wallet copy | History, and the spinner reaching the peers' tip; an idle spinner does not prove sync |
 
-**Explorer.** Template `insight` on a disposable datadir copy whose index settings match, or the node reindexes; check `getaddressbalance` and `getaddresstxids`.
+**Explorer.** Template `insight` on a disposable datadir copy with matching index settings, or the node reindexes; check `getaddressbalance` and `getaddresstxids`.

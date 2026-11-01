@@ -1,6 +1,6 @@
 # ZERO_COIN
 
-Chain economics and consensus parameters of the Zero mainnet, for miners, pools, exchanges, and integrators. Amounts are computed with the integer arithmetic of the code (`GetBlockSubsidy`, `GetFoundersRewardAmount`, `GetZeronodePayment` in `src/main.cpp`) and checked against the chain; 1 ZER = 100,000,000 zatoshis.
+Mainnet values. Amounts are computed with the integer arithmetic of the code (`GetBlockSubsidy`, `GetFoundersRewardAmount`, `GetZeronodePayment` in `src/main.cpp`) and checked against the chain; 1 ZER = 100,000,000 zatoshis.
 
 ---
 
@@ -127,18 +127,3 @@ Testnet and regtest addresses: `vFoundersRewardAddress` in `src/chainparams.cpp`
 **Zeronode dummy address**, used to build validation-only transactions for the 10,000 ZER collateral check: mainnet `t1TLNF3seMZennWmmxik8r1PVEKj5zudgRw`, testnet `tmWuQ8Yh3pHDa8MingmN8ECPRBxo2n8uZRs`, regtest `s1eQnJdoWDhKhxDrX8ev3aFjb1J6ZwXCxUT`.
 
 **ZeroWallet donation address**, published with the desktop wallet: `t1fDbALrS7tZV7DDvadAT7yHi5Sztptj8yP`.
-
----
-
-## Comparison
-
-| | Zero | Zcash | Bitcoin |
-|-|------|-------|---------|
-| Proof of work | Equihash (192,7) | Equihash (200,9) | SHA-256d |
-| Block spacing | 120 s | 150 s, 75 s after Blossom | 600 s |
-| Initial subsidy | 10 ZER, 10.8 from fee-start | 12.5 ZEC after slow start | 50 BTC |
-| Halving interval | 800,000 blocks | 840,000, 1,680,000 after Blossom | 210,000 |
-| Maximum supply | 16,950,149.896 ZER | 21,000,000 ZEC | 21,000,000 BTC |
-| Protocol share | 7.5% development fee from height 412,300; 20 to 40% zeronodes | 20% founders reward for four years, then the development fund | None |
-
-Protocol specification of the Zcash family: [Zcash Protocol Specification](https://zips.z.cash/protocol/protocol.pdf).
