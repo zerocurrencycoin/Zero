@@ -1,6 +1,6 @@
 # Zeronodes
 
-Implementation reference for the zeronode layer of `zerod`: zeronodes, sporks, SwiftTX, and budgets. This code comes from Dash and PIVX, not from Zcash. It lives in `src/zeronode/`, with RPCs in `src/rpc/zeronode.cpp`, `src/rpc/zeronode-budget.cpp`, and `src/rpc/spork.cpp`.
+The zeronode, spork, SwiftTX, and budget code comes from Dash and PIVX, not from Zcash. It lives in `src/zeronode/`, with RPCs in `src/rpc/zeronode.cpp`, `src/rpc/zeronode-budget.cpp`, and `src/rpc/spork.cpp`.
 
 ---
 
@@ -13,9 +13,9 @@ Implementation reference for the zeronode layer of `zerod`: zeronodes, sporks, S
 | `zeronodeconfig.cpp` | `zeronode.conf` aliases for `startalias` |
 | `payments.cpp` | Payee votes, block payee fill (`FillBlockPayee`) and check (`IsBlockPayeeValid`) |
 | `zeronode-sync.cpp` | Sync of sporks, zeronode list, payment votes, and budgets from peers |
-| `spork.cpp`, `sporkdb.cpp` | Sporks (section 2) |
-| `swifttx.cpp` | SwiftTX transaction locks (section 3) |
-| `budget.cpp` | Budget proposals and superblocks (section 4) |
+| `spork.cpp`, `sporkdb.cpp` | Sporks, section "Sporks" |
+| `swifttx.cpp` | SwiftTX transaction locks, section "SwiftTX" |
+| `budget.cpp` | Budget proposals and superblocks, section "Budget" |
 | `obfuscation.cpp` | `CObfuScationSigner`, which signs and verifies zeronode messages, and `ThreadCheckObfuScationPool`, the maintenance loop (sync, ping, list cleanup, `zncache.dat` dump); no mixing code |
 | `zeronode-wallet-interface.cpp` | Wallet access for collateral and keys |
 
@@ -64,7 +64,7 @@ Budget proposals and votes travel in `zprop`, `mvote`, `fbs`, `fbvote`, and `znv
 | Mining | `FillBlockPayee`, `getblocktemplate` (`rpc/mining.cpp`) | 6, 7, 8, 13 |
 | Wallet confirmations | `CMerkleTx::GetDepthInMainChain` adds `-swifttxdepth` (default 5) to a locked transaction under 6 confirmations; `enableIX` defaults to true, and the one-argument overload drops its argument | 2 |
 | P2P and sync | `spork`, `getsporks`, `ix`, `txlvote`, budget messages; zeronode sync stages for sporks and budgets; inventory relay in `src/main.cpp` | -- |
-| Transaction index | `GetTransaction` lookups (section 1); the `txindex=1` check for zeronodes in `AppInit2` cannot fail | -- |
+| Transaction index | `GetTransaction` lookups (section "Code layout"); the `txindex=1` check for zeronodes in `AppInit2` cannot fail | -- |
 
 ---
 
@@ -73,7 +73,7 @@ Budget proposals and votes travel in `zprop`, `mvote`, `fbs`, `fbvote`, and `znv
 1. **History of the payment sporks.** Scan every mainnet coinbase from the fee-start height with `contrib/stats/decode_coinbase.py` and compare the zeronode output with `GetZeronodePayment` for sporks 6 and 7 both on, both off, and 7 only. The result shows whether a fixed value in code would validate the whole chain or needs a height boundary.
 2. **SwiftTX use.** On a mainnet node, count `ix` and `txlvote` messages and entries in `mapTxLocks` over a week (`-debug=zeronode`). Check whether any Zero wallet or service sends lock requests.
 3. **Budget use.** Run `getbudgetinfo` and `getbudgetprojection` on mainnet, and check the size of `budget.dat` and the count of proposals and finalized budgets.
-4. **Active-spork tests.** Tests run only with sporks at their defaults: `zeronode_coinbase.py` shows that a spork update fails without the regtest spork private key. Add a regtest signing key to the test framework, then test each row of section 5 with the spork on and off, across two nodes that must agree on block validity.
+4. **Active-spork tests.** Tests run only with sporks at their defaults: `zeronode_coinbase.py` shows that a spork update fails without the regtest spork private key. Add a regtest signing key to the test framework, then test each row of section "Interactions with the node" with the spork on and off, across two nodes that must agree on block validity.
 5. **Wallet depth.** Fix or confirm the one-argument `GetDepthInMainChain` overload, then list which RPCs (`listtransactions`, `getalldata`, `z_*`) report SwiftTX-raised confirmations.
 6. **Upstream.** Read how PIVX and Dash retired or replaced SwiftX/InstantSend and budgets, and which sporks they hard-coded.
 7. **Validation.** After v4.1.0, in order: the registration success path on regtest, a reorg test, automated `chainActive` checks, the mainnet payment scan of item 1, and a public operator section in BUILD_ZERO.

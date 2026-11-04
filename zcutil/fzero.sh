@@ -311,7 +311,7 @@ cleanup_secp256k1_la() {
 }
 
 # Release version from the configured tree (src/config/bitcoin-config.h PACKAGE_VERSION,
-# e.g. 4.1.0-rc1). Works for cross builds whose binaries cannot run on the build host.
+# X.Y.Z or X.Y.Z-rcN). Works for cross builds whose binaries cannot run on the build host.
 zero_package_version() {
   sed -n 's/^#define PACKAGE_VERSION "\(.*\)"$/\1/p' "$REPO_ROOT/src/config/bitcoin-config.h" 2>/dev/null | head -1
 }

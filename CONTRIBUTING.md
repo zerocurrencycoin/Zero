@@ -1,67 +1,30 @@
 # Contributing to Zero
 
-Zero is a fork of Zcash, which is itself a fork of Bitcoin Core. This document follows the structure of the [Zcash Development Guidelines](https://zcash.readthedocs.io/en/latest/rtd_pages/development_guidelines.html): the GitHub workflow for proposing a change, the local developer workflow, and where coding, testing, and release conventions are defined.
+Zero is a fork of Zcash, itself a fork of Bitcoin Core, and follows the [Zcash Development Guidelines](https://zcash.readthedocs.io/en/latest/rtd_pages/development_guidelines.html).
 
 ---
 
-## GitHub workflow
+## Workflow
 
-### Fork and connect to upstream
+1. Fork `zerocurrencycoin/Zero`, clone the fork, and add the project as `upstream`:
 
-Fork `zerocurrencycoin/Zero` on GitHub, clone your fork, and add the project repository as `upstream`:
+   ```bash
+   git clone https://github.com/<you>/Zero.git
+   cd Zero
+   git remote add upstream https://github.com/zerocurrencycoin/Zero.git
+   ```
 
-```bash
-git clone https://github.com/<you>/Zero.git
-cd Zero
-git remote add upstream https://github.com/zerocurrencycoin/Zero.git
-```
-
-### Create a branch
-
-`master` must always build and pass the merge gate. Create a descriptively named topic branch from `master` for each change.
-
-### Make and commit changes
-
-Keep commits focused; each commit should build and pass tests on its own. Use a short imperative subject line (about 50 characters), a blank line, and a body wrapped at 72 characters that explains what changed and why. Reference related issues by number. Do not add co-author or attribution trailers. Rebase on `upstream/master` before opening a pull request to keep merge conflicts small.
-
-Ports from Zcash or Bitcoin Core name the upstream commit or pull request and stay close to the upstream diff.
-
-### Create a pull request
-
-Describe the change, its motivation, and how it was tested. Keep each pull request to one topic; do not mix refactoring, formatting, and behavior changes. Mark unfinished work as a draft. Consensus changes (block validity, subsidy, proof verification, network upgrades) need broader review and an activation plan.
-
-### Discuss and review
-
-Anyone may review. Reviewers state what they checked, using the terms common to Bitcoin Core and Zcash:
-
-| Term | Meaning |
-|------|---------|
-| Concept ACK | Agrees with the goal; code not reviewed |
-| utACK | Code reviewed, not tested |
-| Tested ACK | Code reviewed and tested |
-| NACK | Disagrees; must give a reason |
-
-Address feedback with additional commits, then squash when a maintainer asks.
-
-### Merge
-
-Maintainers merge once review concerns are resolved and the merge gate passes.
-
----
-
-## Developer workflow
-
-1. Build from source per BUILD_ZERO "Build".
-2. Make the change.
-3. Run the merge gate, TEST_ZERO "Run".
-4. Push the branch and open the pull request.
-
+2. Build per BUILD_ZERO "Build" and create a topic branch from `master`, which must always build and pass the merge gate.
+3. Commit focused changes that each build and pass tests: an imperative subject of about 50 characters, a blank line, and a body wrapped at 72 characters stating what changed and why; no co-author or attribution trailers. A port from Zcash or Bitcoin Core names the upstream commit or pull request and stays close to its diff.
+4. Run the merge gate, TEST_ZERO "Run". A bug fix includes a test that fails without it where practical.
+5. Rebase on `upstream/master` and open a pull request on one topic, stating motivation and testing; refactoring, formatting, and behavior changes go in separate requests, and unfinished work is a draft. Consensus changes (block validity, subsidy, proof verification, network upgrades) need broader review and an activation plan.
+6. Review uses the Bitcoin Core and Zcash terms: Concept ACK (goal agreed, code not reviewed), utACK (reviewed, not tested), Tested ACK (reviewed and tested), NACK (disagrees, with a reason). Address feedback with new commits and squash when asked; the merge follows once concerns are resolved and the gate passes.
 
 ---
 
 ## Coding
 
-Code style and threading conventions follow the upstream Bitcoin Core and Zcash developer notes. Consensus and subsidy code is integer-only and must stay consistent across the miner, block validation, block templates, and RPC. Upstream, vendored, and ported code keeps its original comments and stays close to upstream so later merges remain clean.
+Code style and threading conventions follow the upstream Bitcoin Core and Zcash developer notes. Consensus and subsidy code is integer-only and must stay consistent across the miner, block validation, block templates, and RPC.
 
 ### Shell scripts
 
@@ -97,23 +60,13 @@ Text that names an unchanged identifier or field gives both once: "the developme
 |---------|------|--------|--------|
 | `src/secp256k1` | `src/tests.c` | `shortkey` zero-initialized | GCC `-Wmaybe-uninitialized` on Ubuntu 24.04; upstream made the same change |
 
----
-
-## Testing
-
-A bug fix includes a test that fails without the fix where practical, and every change passes the merge gate. Test layers, runners, and tiers: TEST_ZERO.
+Upstream names that reach users: `AC_INIT` in `configure.ac` names the package `Zcash`, the tarname `zcash`, and the bug URL `https://github.com/zcash/zcash/issues`, which set `PACKAGE_NAME`, `PACKAGE_TARNAME`, `PACKAGE_BUGREPORT`, the `make dist` archive name, and the default `docdir`. `_COPYRIGHT_YEAR` is 2022: `LicenseInfo` in `src/util.cpp` prints the Bitcoin Core and Zcash copyright lines with no Zero line, and the man pages copy it; `COPYRIGHT_YEAR` and `COPYRIGHT_STR` in `src/clientversion.h` are the fallbacks for builds without the configure header. `PrivacyInfo` in `src/util.cpp`, the man pages, and README "Security Warnings" point to `https://z.cash/support/security/`. `doc/man/zcash-fetch-params.1` documents the script the archives ship as `zero-fetch-params`. The package, tarname, library, and header names (`libzcash`, `bitcoin-config.h`) and the upstream copyright lines stay; the license requires the upstream notices.
 
 ---
 
 ## Continuous integration
 
-`.github/workflows/tests.yml` builds on Ubuntu 24.04 and runs `./contrib/run-tests.sh --strict` on pushes to `master`, `main`, and `develop` and on pull requests; pushes to a release branch such as `zero-410` do not start it.
-
----
-
-## Release versioning and process
-
-Versions follow `MAJOR.MINOR.PATCH`, with release candidates tagged before the final release. The release lifecycle -- version bump, build, tag, packaging, checksums, and signatures -- is in BUILD_ZERO "Release".
+`.github/workflows/tests.yml` builds on Ubuntu 24.04 with `-j2` under a 240-minute timeout and runs `./contrib/run-tests.sh --strict` on pushes to `master`, `main`, and `develop` and on pull requests; pushes to a release branch such as `zero-410` do not start it, and `workflow_dispatch` needs the file on the default branch. `master` still has only `.github/workflows/Zero_Linux_CI.yml`, on `runs-on: ubuntu-18.04`, a retired runner image, so its jobs wait and are cancelled. `actions/checkout` needs glibc 2.28, so it cannot run in an `ubuntu:18.04` container.
 
 ---
 

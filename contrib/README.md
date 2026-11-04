@@ -1,6 +1,6 @@
 # contrib
 
-Tools and samples that ship with the Zero full node but are not part of `zerod`. Use is described where it applies: BUILD_ZERO "Configuration" for the configuration files, TEST_ZERO "Run" and "Operational checks" for the test drivers. Each script lists its options with `--help`.
+Tools and samples that ship with the Zero full node but are not part of `zerod`. Use is described where it applies: README "Configuration" for the configuration files, TEST_ZERO "Run" and "Operational checks" for the test drivers. Each script lists its options with `--help`.
 
 ## Configuration
 
