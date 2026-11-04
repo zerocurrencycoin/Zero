@@ -27,7 +27,7 @@ Machine/setup check. Product/tree identity: zcutil/check-release.sh
                      for the release-win.sh smoke check
   --no-wine          with --win: skip the wine check (zerod.exe is started on Windows)
   -v, --verbose     print the full receipt
-  --no-write         do not write .build/setup-*.txt
+  --no-write         do not write .build/*-setup.txt
   -h, --help
 EOF
 }

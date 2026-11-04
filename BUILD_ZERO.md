@@ -21,7 +21,7 @@ A Linux binary links the build host's glibc and libstdc++ and runs on that OS re
 | Item | Requirement |
 |------|-------------|
 | Compiler | C++14: GCC 7 or later on Linux, Apple Clang on macOS, MXE mingw-w64 for Windows |
-| Tools | GNU Make 4.0 or later, Git 2.0 or later, autotools |
+| Tools | GNU Make 4.0 or later, Git 2.0 or later, autotools, bash 5 for the scripts (`zcutil/fmessage.sh` stops under an older bash) |
 | Python | 3.10 or later, checked by `zcutil/check-setup.sh` and `contrib/run-tests.sh`; validated on 3.10.18 and 3.12 |
 | Memory | 16 GB for parallel `make`; lower `-j` if the linker is killed |
 | Disk | Under 6 GB for the tree, `depends/`, and objects |
@@ -50,7 +50,7 @@ Other distributions: install the same tools under their package names.
 ### macOS
 
 ```bash
-brew install automake cmake pkg-config coreutils
+brew install automake cmake pkg-config coreutils bash
 ./zcutil/fetch-params.sh
 ./zcutil/build.sh -j4
 ```
@@ -122,7 +122,7 @@ make -j$(nproc)
 |----------|--------|
 | `FZERO_MAX_JOBS` | Cap on the detected make jobs when no `-jN` is given (default 8, `zcutil/fzero.sh`) |
 | `CONFIGURE_FLAGS` | Extra `./configure` options; not `CXXFLAGS`, which `build-native.sh` sets to `-g` after them |
-| `RUST_USE_SYSTEM=1` | System `cargo` and `rustc` on Linux; macOS always uses the system Rust; otherwise `depends` uses the pinned Rust 1.32.0. Check which one a build used: `depends/$HOST/native/bin/rustc --version` (a symlink to the system `rustc` when system Rust is used) |
+| `RUST_USE_SYSTEM=1`, `FORCE_DEPENDS_RUST=1` | `RUST_USE_SYSTEM=1`: system `cargo` and `rustc` on Linux; macOS uses the system Rust by default; otherwise, and on every host with `FORCE_DEPENDS_RUST=1`, `depends` uses the pinned Rust 1.32.0 (`depends/packages/rust.mk`). Check which one a build used: `depends/$HOST/native/bin/rustc --version` (a symlink to the system `rustc` when system Rust is used) |
 
 Versions are pinned in `depends/packages/*.mk`: Berkeley DB 6.2.32 sets the wallet file format and fixes the ARM64 mutex crashes of 6.2.23; OpenSSL 1.1.1w (end of life upstream); libsodium 1.0.21; libevent 2.1.12; Googletest 1.16.0, the last release for C++14; librustzcash changes only with protocol work.
 

@@ -4,7 +4,8 @@
 # Usage: ME="script-name"; . "$(dirname "${BASH_SOURCE[0]}")/fzero.sh"
 # Provides: SCRIPT_DIR, REPO_ROOT (via resolve_zero_repo), ZERO_BUILD_DIR, FZERO_MAX_JOBS,
 #           section, init_logging, prune_logs, analyze_build_log, build_fail, parse_log_opts,
-#           detect_jobs, makeargs_from_argv, guess_build_host, export_config_site, run_autogen,
+#           host_cores, host_mem_mib, detect_jobs, makeargs_from_argv, guess_build_host,
+#           export_config_site, run_autogen,
 #           cleanup_secp256k1_la, depends_config_site, zero_params_dir, python3_ok, find_python3,
 #           find_native_cxx, find_mingw_cxx, run_check_setup, receipt_init, receipt_log,
 #           receipt_pass, receipt_fail, receipt_warn
@@ -52,12 +53,12 @@ analyze_build_log() {
   grep -iE "warning:" "$f" 2>/dev/null | tail -15 || echo "(none)" >&2
 }
 
-# Tee stdout+stderr to LOG_FILE (default: new timestamped .build/<ME>-*.log; -L overrides).
+# Tee stdout+stderr to LOG_FILE (default: new .build/<stamp>-<ME>.log; -L overrides).
 # Call once after arg parsing; ZERO_LOG_KEEP=N prunes to the newest N logs (default: none).
 # Because the whole script is teed, build commands run without per-command pipes, which
 # would double-log and put pipefail on the critical path; entry scripts trap ERR instead.
 init_logging() {
-  LOG_FILE="${LOG_FILE:-$REPO_ROOT/.build/${ME}-$(date +%Y%m%d-%H%M%S).log}"
+  LOG_FILE="${LOG_FILE:-$REPO_ROOT/.build/$(date +%Y%m%d_%H%M%S)-${ME}.log}"
   mkdir -p "$(dirname "$LOG_FILE")"
   exec > >(tee -a "$LOG_FILE") 2>&1
   notice "Log: $LOG_FILE"
@@ -69,7 +70,7 @@ init_logging() {
 prune_logs() {
   local keep="${1:-5}" dir
   dir="$(dirname "${LOG_FILE:-$REPO_ROOT/.build/x}")"
-  ls -tp "$dir/${ME}-"*.log 2>/dev/null | tail -n +"$((keep + 1))" | xargs -r rm -- 2>/dev/null || true
+  ls -tp "$dir/"????????_??????-"${ME}".log 2>/dev/null | tail -n +"$((keep + 1))" | xargs -r rm -- 2>/dev/null || true
 }
 
 # Call on build failure: analyze log if set, then err.
@@ -100,8 +101,8 @@ parse_log_opts() {
   # Log dir is created by init_logging (called after parse); no mkdir here.
 }
 
-# Optional -jN. Jobs auto-detected (nproc/gnproc/sysctl); capped at FZERO_MAX_JOBS (default 8 in this file).
-detect_jobs() {
+# CPU count (nproc/gnproc/sysctl), 2 when none answers.
+host_cores() {
   local n=2
   if command -v nproc &>/dev/null; then
     n=$(nproc 2>/dev/null || echo 2)
@@ -110,6 +111,22 @@ detect_jobs() {
   elif [[ "$(uname -s)" == "Darwin" ]] && command -v sysctl &>/dev/null; then
     n=$(sysctl -n hw.ncpu 2>/dev/null || echo 2)
   fi
+  echo "$n"
+}
+
+# Physical memory in MiB (sysctl hw.memsize on macOS, MemTotal elsewhere), 0 when unknown.
+host_mem_mib() {
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    echo $(( $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1048576 ))
+  else
+    awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo 2>/dev/null || echo 0
+  fi
+}
+
+# Optional -jN. Jobs from host_cores, capped at FZERO_MAX_JOBS (default 8 in this file).
+detect_jobs() {
+  local n
+  n=$(host_cores)
   if [[ "$n" -gt "$FZERO_MAX_JOBS" ]]; then n="$FZERO_MAX_JOBS"; fi
   echo "$n"
 }
@@ -265,7 +282,7 @@ receipt_init() {
   local stem="${1:?}"
   mkdir -p "$ZERO_BUILD_DIR"
   RECEIPT_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  RECEIPT_OUT="$ZERO_BUILD_DIR/${stem}-$(date -u +%Y%m%dT%H%M%SZ).txt"
+  RECEIPT_OUT="$ZERO_BUILD_DIR/$(date +%Y%m%d_%H%M%S)-${stem}.txt"
   RECEIPT_LATEST="$ZERO_BUILD_DIR/${stem}-latest.txt"
   : >"$RECEIPT_OUT"
 }

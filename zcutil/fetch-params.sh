@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -eu
 
 # Self-contained: release packages install this script alone as zero-fetch-params.

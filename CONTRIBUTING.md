@@ -28,12 +28,31 @@ Code style and threading conventions follow the upstream Bitcoin Core and Zcash 
 
 ### Shell scripts
 
-Scripts start with `#!/usr/bin/env bash` and must give the same result under bash 3.2 (macOS `/bin/bash`) and bash 5 (Linux; Homebrew on macOS, first on `PATH` when installed). `#!/bin/bash` always runs 3.2 on macOS. Constructs that differ:
+These rules are the same in every Zero repository; this section is their authoritative home, and other repositories refer to it without changing it. They apply to new scripts. Existing scripts, above all those that came from or track upstream, keep their format and layout; they change only for a feature, a bug, or a vulnerability, and the change stays the size of that need. Where the rules are silent, the [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html) applies.
 
-- `~` or quotes in the replacement of `${var/pattern/replacement}`: bash 5 expands `~` to the home directory, and bash 3.2 keeps quotes and backslashes literally, so no spelling of `${VERSION/-/~}` works in both. Use `sed` or `tr`.
-- Bash 4 features (`declare -A`, `mapfile`, `${var,,}`): absent in 3.2.
+**Bash version.** Scripts are written for bash 5. Install it from the system or as a binary package, not from source: Ubuntu 20.04 and newer ship bash 5 (24.04: 5.2); on macOS, where `/bin/bash` is bash 3.2, `brew install bash` puts bash 5 before `/bin` on `PATH`; on Windows, for test and validation scripts, Git for Windows (bash 5.2), MSYS2 (bash 5.3), or WSL2 with Ubuntu. `fmessage.sh` stops a script under an older bash.
 
-Check a script under both: `/bin/bash script.sh` and `/opt/homebrew/bin/bash script.sh` on macOS.
+**Shebang.** The first line is `#!/usr/bin/env bash`, so the bash first on `PATH` runs the script. A sourced helper has no shebang and starts with `# shellcheck shell=bash`.
+
+**Header.**
+
+```bash
+#!/usr/bin/env bash
+# What the script does, in one or two lines.
+set -euo pipefail
+# shellcheck disable=SC2034
+ME="script-name"
+# shellcheck disable=SC1091
+. "$(dirname "${BASH_SOURCE[0]}")/<shared helper>"
+```
+
+The shared helper is `zcutil/fzero.sh` in Zero and `src/scripts/fbuild.sh` in Zerowallet; both source `fmessage.sh`, identical in both repositories. Sourced helpers read `ME`, so shellcheck reports it unused without the directive.
+
+**Style.** Two-space indentation, no tabs. Functions as `name() {`, with `local` for their variables. `$(...)`, not backticks. Quote every expansion; single quotes for literal strings. `>/dev/null`, no space. `then` and `do` on the line of `if`, `for`, `while`. Lines up to 100 characters; break longer commands with `\`. In `${var/pattern/replacement}`, bash expands `~` and, from 5.2, `&` in the replacement; use `sed` or `tr` for such text.
+
+**Checks.** Errors and warnings go to stderr through `err` and `warn`. Check inputs, parameters, and failure conditions where a wrong value or a silent failure would cost real time or data, or where the developer asks; add no checks beyond that. A script that starts a daemon stops it when it exits: RPC `stop`, then `TERM`, then `KILL`, each after a bounded wait, since `zerod` can take long to stop or ignore `stop`.
+
+**Verification.** `shellcheck -s bash` reports nothing, or each exception has a directive on the line before it. Every change to a script's arguments or behavior is run on each platform it targets before it is committed (TEST_ZERO "Script checks" in Zero); a change that needs a host or access the developer does not have is named as untested.
 
 ### Options and defaults
 

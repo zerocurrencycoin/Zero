@@ -41,6 +41,10 @@ PYTHON_JOBS=1
 STRICT=0
 OVERALL_FAIL=0
 RPC_SINGLE=""
+SINGLE=0
+SMALL=0
+LARGE=0
+declare -A BG_STATUS=()
 usage() {
     cat <<'USAGE'
 Usage: contrib/run-tests.sh [options] [rpc_test]
@@ -58,6 +62,11 @@ Options
   --no-python     skip Python RPC tests
   --build-checks  run make check-security
   --jobs=N        parallel Tier A RPC (default 1; serial is the supported gate)
+  --large         also run Tier L RPC and the GTEST_SPROUT_PROOF tests, each alone
+                  after the other steps (3 to 4 GiB peak); overrides --small
+  --single        run every step alone, C++ suites one after the other; automatic
+                  below 4 cores, where parallel suites share the cores and distort timings
+  --small         no 3 GiB steps; automatic below 6 GiB of memory
   -h | --help     this text
 
 Env
@@ -76,6 +85,9 @@ for arg in "$@"; do
         --rpcfail) MODE=rpcfail ;;
         --suite) FULL_SUITE=1 ;;
         --jobs=*) PYTHON_JOBS="${arg#--jobs=}" ;;
+        --large) LARGE=1 ;;
+        --single) SINGLE=1 ;;
+        --small) SMALL=1 ;;
         -*)
             echo "Unknown option: $arg" >&2
             usage >&2
@@ -97,6 +109,27 @@ for arg in "$@"; do
             ;;
     esac
 done
+
+HOST_CORES=$(host_cores)
+HOST_MEM_MIB=$(host_mem_mib)
+if [ "$SINGLE" -eq 0 ] && [ "$HOST_CORES" -lt 4 ]; then
+    SINGLE=1
+    echo "NOTE: $HOST_CORES cores: running steps one after the other (as --single)"
+fi
+# --large asks for the 3 GiB steps explicitly and overrides both --small and the memory gate.
+if [ "$LARGE" -eq 1 ]; then
+    SMALL=0
+    if [ "$HOST_MEM_MIB" -lt 6144 ]; then
+        echo "NOTE: --large on ${HOST_MEM_MIB} MiB memory: the 3 GiB steps may swap"
+    fi
+elif [ "$SMALL" -eq 0 ] && [ "$HOST_MEM_MIB" -lt 6144 ]; then
+    SMALL=1
+    echo "NOTE: ${HOST_MEM_MIB} MiB memory: no 3 GiB steps (as --small)"
+fi
+if [ "$SINGLE" -eq 1 ] && [ "$PYTHON_JOBS" -gt 1 ]; then
+    echo "NOTE: --single runs RPC scripts serially; ignoring --jobs=$PYTHON_JOBS"
+    PYTHON_JOBS=1
+fi
 
 if [ "$NO_PYTHON" -eq 0 ]; then
     run_check_setup --levels=toolchain || exit 1
@@ -130,9 +163,26 @@ run_bg() {
     local name="$1"
     shift
     local log="$LOG_PREFIX-$name.log"
-    echo "=== $name (background) ===" >&2
+    if [ "$SINGLE" -eq 1 ]; then
+        echo "=== $name ===" >&2
+    else
+        echo "=== $name (background) ===" >&2
+    fi
     "$@" >"$log" 2>&1 &
     BG_LAST_PID=$!
+    if [ "$SINGLE" -eq 1 ]; then
+        # One step at a time: wait here and keep the status for bg_wait.
+        local status=0
+        wait "$BG_LAST_PID" 2>/dev/null || status=$?
+        BG_STATUS[$BG_LAST_PID]=$status
+    fi
+}
+
+bg_wait() {
+    if [ -n "${BG_STATUS[$1]:-}" ]; then
+        return "${BG_STATUS[$1]}"
+    fi
+    wait "$1" 2>/dev/null
 }
 
 if [ "$BUILD_CHECKS" -eq 1 ]; then
@@ -248,11 +298,11 @@ if [ "$MODE" = "fail" ]; then
                 ./src/test/test_bitcoin --run_test="$BOOST_FAIL_ONLY" --log_level=test_suite
             BTEST_PID=$BG_LAST_PID
         fi
-        if [ -n "$GTEST_PID" ] && ! wait "$GTEST_PID" 2>/dev/null; then
+        if [ -n "$GTEST_PID" ] && ! bg_wait "$GTEST_PID"; then
             echo "FAIL: zero-gtest (see $LOG_PREFIX-zero-gtest-fail-only.log)"
             bump_fail
         fi
-        if [ -n "$BTEST_PID" ] && ! wait "$BTEST_PID" 2>/dev/null; then
+        if [ -n "$BTEST_PID" ] && ! bg_wait "$BTEST_PID"; then
             echo "FAIL: test_bitcoin (see $LOG_PREFIX-test_bitcoin-fail-only.log)"
             bump_fail
         fi
@@ -322,13 +372,19 @@ if [ "$QUICK" -eq 0 ]; then
     echo "zero-gtest PID: $GTEST_PID"
     echo "test_bitcoin PID: $BTEST_PID"
     echo "Waiting for background tests..."
-    if [ -n "$GTEST_PID" ] && ! wait "$GTEST_PID" 2>/dev/null; then
+    if [ -n "$GTEST_PID" ] && ! bg_wait "$GTEST_PID"; then
         echo "FAIL: zero-gtest (see $LOG_PREFIX-zero-gtest.log)"
         bump_fail
     fi
-    if [ -n "$BTEST_PID" ] && ! wait "$BTEST_PID" 2>/dev/null; then
+    if [ -n "$BTEST_PID" ] && ! bg_wait "$BTEST_PID"; then
         echo "FAIL: test_bitcoin (see $LOG_PREFIX-test_bitcoin.log)"
         bump_fail
+    fi
+    if [ "$LARGE" -eq 1 ] && [ -x "src/zero-gtest" ]; then
+        echo "--- GTest Sprout proofs alone (--large) ---"
+        if ! run_cmd "zero-gtest-sprout-proof" ./src/zero-gtest --gtest_filter="$GTEST_SPROUT_PROOF"; then
+            bump_fail
+        fi
     fi
 fi
 
@@ -374,6 +430,13 @@ if [ "$NO_PYTHON" -eq 0 ]; then
             echo "--- Python RPC (Tier A: rpc-tests.sh -A) ---"
             if ! run_cmd "rpc-tier-a" \
                 env PYTHON="$PY3" "$REPO_ROOT/qa/pull-tester/rpc-tests.sh" -A; then
+                bump_fail
+            fi
+        fi
+        if [ "$LARGE" -eq 1 ]; then
+            echo "--- Python RPC Tier L alone (--large: rpc-tests.sh -L) ---"
+            if ! run_cmd "rpc-tier-l" \
+                env PYTHON="$PY3" "$REPO_ROOT/qa/pull-tester/rpc-tests.sh" -L; then
                 bump_fail
             fi
         fi

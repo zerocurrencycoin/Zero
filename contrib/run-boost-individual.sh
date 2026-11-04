@@ -20,6 +20,7 @@ EXCLUDE="$DEFAULT_EXCLUDE"
 for arg in "$@"; do
     case "$arg" in
         --exclude=*) EXCLUDE="${arg#--exclude=}" ;;
+        -h|--help) sed -n '2,3p' "$0" | sed 's/^# //'; exit 0 ;;
     esac
 done
 

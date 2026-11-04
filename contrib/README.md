@@ -16,6 +16,8 @@ Tools and samples that ship with the Zero full node but are not part of `zerod`.
 | `run-tests.sh` | Merge gate and release test run |
 | `run-boost-individual.sh` | Run each Boost suite of `test_bitcoin` separately and report per suite |
 | `ops-validate.sh` | Start, restart, reindex, and import checks on scratch data directories |
+| `host-bench.sh` | Unit costs of a test host: parameter load, proof times, C++ suites alone, one RPC script's phases, parameter download and hash |
+| `script-checks.sh` | Run each build, test, and ops script once after a script change and record exits and times per host |
 | [testgen/](testgen/) | Generator for the base58 test vectors in `src/test/data/`; TODO "Base58 vectors" ports it to Zero's address prefixes |
 
 ## Chain data and statistics

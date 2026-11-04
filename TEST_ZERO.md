@@ -12,10 +12,11 @@ Needs a build per BUILD_ZERO "Build".
 | Release test run: adds Tiers B and E | `./contrib/run-tests.sh --all --strict` |
 | Full suite with the ELF hardening checks (Linux) | `./contrib/run-tests.sh --suite` |
 | C++ only | `./contrib/run-tests.sh --no-python --strict` |
+| Large tests alone after the rest: Tier L and the Sprout-proof GTests | add `--large` |
 | One tier | `./qa/pull-tester/rpc-tests.sh -A` (or `-B`, `-E`, `-L`, `-Bfail`, `-Efail`) |
 | One RPC script | `./qa/pull-tester/rpc-tests.sh <basename>`; outside the runner: `qa/rpc-tests/README.md` |
 
-`--strict` makes a failed step exit 1; without it `run-tests.sh` prints `WARNING` and exits 0. A script that calls `skip_test` exits 0 without running. Logs and `<stamp>-rpc-times.csv`, the seconds per RPC script, are in `.build/test-logs/`. On ARM64 macOS the serial release run takes 1,355 s of RPC scripts (Tier A 98 s), with Boost 88 s and GTest 47 s in parallel; regenerate from `<stamp>-rpc-times.csv`.
+`--strict` makes a failed step exit 1; without it `run-tests.sh` prints `WARNING` and exits 0. Below 4 cores, or with `--single`, every step runs alone, GTest before Boost; otherwise they run in parallel. Below 6 GiB of memory, or with `--small`, no 3 GiB step runs; `--large` overrides `--small` and that gate. A script that calls `skip_test` exits 0 without running. Logs and `<stamp>-rpc-times.csv`, the seconds per RPC script, are in `.build/test-logs/`. The release run takes about 25 minutes on ARM64 macOS and about 47 on a 2-core 4 GB Linux host (`<stamp>-rpc-times.csv`).
 
 Scripts run with `$PYTHON` or their `python3` shebang. The RPC cache `<repo>/cache/` is rebuilt to height 725 when missing. Each script process takes 8 P2P ports in 24000-26999 and 8 RPC ports in 27000-29999 at offset `8 * pid % 2991` (`p2p_port`, `rpc_port` in `test_framework/util.py`), so scripts whose PIDs differ by less than 373 can run in parallel. `--jobs` parallelizes Tier A only; run the gates serially, because `--jobs` above 1 is reported to hang `paymentdisclosure`.
 
@@ -26,7 +27,7 @@ Scripts run with `$PYTHON` or their `python3` shebang. The RPC cache `<repo>/cac
 | Layer | Entry | In the merge gate |
 |-------|-------|-------------------|
 | Utilities, secp256k1, univalue, symbols | `src/test/bitcoin-util-test.py`, `make check`, `check-symbols`, `check-security` | Yes; `--quick` runs only these |
-| GTest | `src/zero-gtest` | Yes, except `WalletTests.CachedWitnessesCleanIndex` and the Sprout-proof tests in `GTEST_SPROUT_PROOF`, which no mode runs |
+| GTest | `src/zero-gtest` | Yes, except `WalletTests.CachedWitnessesCleanIndex` and the Sprout-proof tests in `GTEST_SPROUT_PROOF`, which only `--large` runs |
 | Boost | `src/test/test_bitcoin` | Yes |
 | Python RPC | `qa/pull-tester/rpc-tests.sh` | Tier A |
 | Full suite | `qa/zcash/full_test_suite.py` | No; `--suite`, ELF stages skipped on macOS |
@@ -43,7 +44,7 @@ The C++ gate filters are in `qa/zcash/test_filters.sh`.
 | A | `-A` | Merge gate and release test run |
 | B | `-B` | Release test run; `txn_doublespend` runs twice |
 | E | `-E` | Release test run |
-| L | `-L` | On request only: `zerod` peak RSS 3 to 4 GiB, 1 to 4 minutes per script |
+| L | `-L` | `--large` only: `zerod` peak RSS 3 to 4 GiB, 1 to 4 minutes per script |
 | Bfail | `-Bfail` | Diagnostic: scripts to port, then Sprout-era scripts |
 | Efail | `-Efail` | Diagnostic; `-rpcfail` runs `-Bfail` then `-Efail` |
 
@@ -99,7 +100,7 @@ Which OS gates block a release is decided per release.
 
 ## Operational checks
 
-`contrib/ops-validate.sh` runs `zerod` isolated (`-listen=0 -connect=0 -maxconnections=0`, no peers, no sync) on scratch data: `/tmp/zero-ops-validate` (RPC 23941) and `/tmp/zero-ops-eq` (RPC 23951). It refuses the operator datadir without `--force`, and RPC ports 23801-23820. The node runs with `-disablewallet` unless `--wallet=PATH`, `p0`, `p1`, or `fat` is given; `reindex` and `rescan` copy that wallet in, other commands create an empty one. `live` only reads the operator node over RPC.
+`contrib/ops-validate.sh` runs `zerod` isolated (`-listen=0 -connect=0 -maxconnections=0`, no peers, no sync) on scratch data: `/tmp/zero-ops-validate` (RPC 23941) and `/tmp/zero-ops-eq` (RPC 23951). It refuses the operator datadir without `--force`, and RPC ports 23801-23820. The node runs with `-disablewallet` unless `--wallet=PATH`, `p0`, `p1`, or `fat` is given; `reindex` and `rescan` copy that wallet in, other commands create an empty one. `live` only reads the operator node over RPC. Each check appends one JSON line (time, check, exit, git head, `zerod` SHA-256, datadirs, height, duration) to `.build/ops-status.jsonl`, or to `ZERO_OPS_LEDGER`.
 
 | Commands | Needs | Use when |
 |----------|-------|----------|
@@ -118,3 +119,31 @@ Which OS gates block a release is decided per release.
 | History and sync | A synced datadir copy from `contrib/zero-conf.sh zerowallet` with non-default `port` and `rpcport`, and a disposable wallet copy | History, and the spinner reaching the peers' tip; an idle spinner does not prove sync |
 
 **Explorer.** Template `insight` on a disposable datadir copy with matching index settings, or the node reindexes; check `getaddressbalance` and `getaddresstxids`.
+
+---
+
+## Script checks
+
+After a change to a build, test, or ops script or to its settings, run `./contrib/script-checks.sh` on each host in BUILD_ZERO "Scope", after `./zcutil/build.sh`. It runs each script once:
+
+- Host detection and `make` jobs; on macOS, `/bin/bash` 3.2 stopping at the bash 5 check.
+- `--help` of each Zero script.
+- An incremental build and its log name.
+- The `check-setup.sh` and `check-release.sh` receipts.
+- `prune_logs` on scratch files.
+- `fetch-params.sh` with the parameters present.
+- `checksums.sh` and `--verify` on scratch files.
+- `zero-conf.sh lab` into a scratch directory.
+- `ops-validate.sh short`.
+- The merge gate, then `--single --large` C++.
+- `host-bench.sh` with `--cpp` and a short RPC script.
+- The `host-bench.sh` stop sequence on a process that ignores `stop` and `TERM`.
+
+| Host | Run | Also |
+|------|-----|------|
+| macOS ARM64 | `./contrib/script-checks.sh` | |
+| Linux x86_64 build host | `./contrib/script-checks.sh` | `--large` and `--params` when their time, memory, and download are agreed |
+| Linux with fewer than 4 cores or 6 GiB | `./contrib/script-checks.sh` | The gate log shows the automatic `--single` and `--small` notes |
+| Windows | Not yet: TODO "Windows tests" | |
+
+Each run writes `.build/test-logs/<stamp>-script-checks.csv` (step, exit, expected exit, wall seconds, result), `<stamp>-script-checks-host.txt`, and one log per step; compare the CSV files of the hosts step by step, and read a failed step's log. The release scripts write `artifacts/`, and `build-release.sh` needs a committed tree, so they run per BUILD_ZERO "Release" in a separate clone at a commit; `build-win.sh` and `release-win.sh` run on the Linux host with MXE.

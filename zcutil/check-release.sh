@@ -38,7 +38,7 @@ Use --allow-dirty for an identity receipt on a WIP tree (not a release claim).
   --strict-git       no-op; clean tree is already the default
   --levels=LIST      tree,depends,configure,build
   -v, --verbose      print the full receipt
-  --no-write         do not write .build/ready-*.txt
+  --no-write         do not write .build/*-ready.txt
   -h, --help
 EOF
 }
