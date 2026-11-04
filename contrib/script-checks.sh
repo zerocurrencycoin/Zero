@@ -13,7 +13,7 @@ usage() {
   cat <<'USAGE'
 Usage: contrib/script-checks.sh [--large] [--params] [--no-gate]
 
-Steps: host detection, the bash 5 check, --help of each Zero script, an incremental build,
+Steps: host detection, the bash version check, --help of each Zero script, an incremental build,
 check-setup and check-release receipts, prune_logs, fetch-params, checksums, zero-conf,
 ops-validate short, the merge gate, the --single --large C++ run, host-bench, and the
 host-bench stop sequence.
@@ -75,15 +75,15 @@ step() {
   echo "makeargs -j3 ${MAKEARGS[*]}"
 } | tee "$PREFIX-host.txt"
 
-# An older bash, such as macOS /bin/bash 3.2, must stop at the check in fmessage.sh.
-if [ -x /bin/bash ] && [ "$(/bin/bash -c 'echo "${BASH_VERSINFO[0]}"')" -lt 5 ]; then
+# bash 3, such as macOS /bin/bash 3.2, must stop at the check in fmessage.sh.
+if [ -x /bin/bash ] && [ "$(/bin/bash -c 'echo "${BASH_VERSINFO[0]}"')" -lt 4 ]; then
   step bash-old-stops 1 /bin/bash zcutil/checksums.sh --help
 fi
 
 for s in zcutil/build.sh zcutil/check-setup.sh zcutil/check-release.sh zcutil/checksums.sh \
   zcutil/release-linux.sh zcutil/release-macos.sh zcutil/release-win.sh contrib/run-tests.sh \
   contrib/ops-validate.sh contrib/zero-conf.sh contrib/host-bench.sh \
-  contrib/run-boost-individual.sh; do
+  contrib/boost-suites.sh; do
   step "help-$(basename "$s" .sh)" 0 "./$s" --help
 done
 

@@ -21,7 +21,7 @@ A Linux binary links the build host's glibc and libstdc++ and runs on that OS re
 | Item | Requirement |
 |------|-------------|
 | Compiler | C++14: GCC 7 or later on Linux, Apple Clang on macOS, MXE mingw-w64 for Windows |
-| Tools | GNU Make 4.0 or later, Git 2.0 or later, autotools, bash 5 for the scripts (`zcutil/fmessage.sh` stops under an older bash) |
+| Tools | GNU Make 4.0 or later, Git 2.0 or later, autotools, bash 4 or later for the scripts, 5 recommended (`zcutil/fmessage.sh` stops under bash 3) |
 | Python | 3.10 or later, checked by `zcutil/check-setup.sh` and `contrib/run-tests.sh`; validated on 3.10.18 and 3.12 |
 | Memory | 16 GB for parallel `make`; lower `-j` if the linker is killed |
 | Disk | Under 6 GB for the tree, `depends/`, and objects |

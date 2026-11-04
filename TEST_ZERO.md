@@ -126,7 +126,7 @@ Which OS gates block a release is decided per release.
 
 After a change to a build, test, or ops script or to its settings, run `./contrib/script-checks.sh` on each host in BUILD_ZERO "Scope", after `./zcutil/build.sh`. It runs each script once:
 
-- Host detection and `make` jobs; on macOS, `/bin/bash` 3.2 stopping at the bash 5 check.
+- Host detection and `make` jobs; on macOS, `/bin/bash` 3.2 stopping at the bash version check.
 - `--help` of each Zero script.
 - An incremental build and its log name.
 - The `check-setup.sh` and `check-release.sh` receipts.

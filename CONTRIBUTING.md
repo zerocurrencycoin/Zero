@@ -30,7 +30,7 @@ Code style and threading conventions follow the upstream Bitcoin Core and Zcash 
 
 These rules are the same in every Zero repository; this section is their authoritative home, and other repositories refer to it without changing it. They apply to new scripts. Existing scripts, above all those that came from or track upstream, keep their format and layout; they change only for a feature, a bug, or a vulnerability, and the change stays the size of that need. Where the rules are silent, the [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html) applies.
 
-**Bash version.** Scripts are written for bash 5. Install it from the system or as a binary package, not from source: Ubuntu 20.04 and newer ship bash 5 (24.04: 5.2); on macOS, where `/bin/bash` is bash 3.2, `brew install bash` puts bash 5 before `/bin` on `PATH`; on Windows, for test and validation scripts, Git for Windows (bash 5.2), MSYS2 (bash 5.3), or WSL2 with Ubuntu. `fmessage.sh` stops a script under an older bash.
+**Bash version.** bash 5 is recommended and bash 4 is the minimum, so Ubuntu 18.04 (bash 4.4) runs the scripts as shipped; use no bash 5 feature. Install bash from the system or as a binary package, not from source: Ubuntu 20.04 and newer ship bash 5 (24.04: 5.2); on macOS, where `/bin/bash` is bash 3.2, `brew install bash` puts bash 5 before `/bin` on `PATH`; on Windows, for test and validation scripts, Git for Windows (bash 5.2), MSYS2 (bash 5.3), or WSL2 with Ubuntu. `fmessage.sh` stops a script under bash 3.
 
 **Shebang.** The first line is `#!/usr/bin/env bash`, so the bash first on `PATH` runs the script. A sourced helper has no shebang and starts with `# shellcheck shell=bash`.
 
@@ -77,6 +77,7 @@ Text that names an unchanged identifier or field gives both once: "the developme
 
 | Subtree | File | Change | Reason |
 |---------|------|--------|--------|
+| `src/secp256k1` | `configure.ac` | `AC_PROG_CC` instead of `AC_PROG_CC_C89` | Autoconf 2.70 and later fail the C89 check; the line equals later upstream |
 | `src/secp256k1` | `src/tests.c` | `shortkey` zero-initialized | GCC `-Wmaybe-uninitialized` on Ubuntu 24.04; upstream made the same change |
 
 Upstream names that reach users: `AC_INIT` in `configure.ac` names the package `Zcash`, the tarname `zcash`, and the bug URL `https://github.com/zcash/zcash/issues`, which set `PACKAGE_NAME`, `PACKAGE_TARNAME`, `PACKAGE_BUGREPORT`, the `make dist` archive name, and the default `docdir`. `_COPYRIGHT_YEAR` is 2022: `LicenseInfo` in `src/util.cpp` prints the Bitcoin Core and Zcash copyright lines with no Zero line, and the man pages copy it; `COPYRIGHT_YEAR` and `COPYRIGHT_STR` in `src/clientversion.h` are the fallbacks for builds without the configure header. `PrivacyInfo` in `src/util.cpp`, the man pages, and README "Security Warnings" point to `https://z.cash/support/security/`. `doc/man/zcash-fetch-params.1` documents the script the archives ship as `zero-fetch-params`. The package, tarname, library, and header names (`libzcash`, `bitcoin-config.h`) and the upstream copyright lines stay; the license requires the upstream notices.

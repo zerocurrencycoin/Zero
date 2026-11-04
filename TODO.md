@@ -104,7 +104,7 @@ Tasks for v4.1.0, in order; procedures in BUILD_ZERO "Release". The Linux, macOS
 ### Build and packaging
 
 - **Toolchain versions** -- Verify GCC, Rust, Python, and autotools per build OS, record them in BUILD_ZERO "Requirements", and check them in `zcutil/check-setup.sh`; decide the Linux Rust default (pinned 1.32.0 unless `RUST_USE_SYSTEM=1`) and the minimum Rust for `librustzcash`.
-- **Windows hardening** -- Pass `--enable-hardening` in `build-win.sh`; needs the MXE host.
+- **Windows hardening** -- Pass `--enable-hardening` in `run_configure_win` (`build-win.sh`) with the flags MXE `x86_64-w64-mingw32-g++` accepts (`-z relro` and `-z now` are ELF-only), and confirm the stack protector in `zerod.exe`; needs the MXE host.
 - **Linux package** -- Add man pages, the example `zero.conf`, and bash completions to the `.deb` (`zcutil/release-linux.sh`), and the example `zero.conf` to the macOS and Windows archives.
 - **AMQP removal** -- Remove AMQP (`src/amqp/`, the Proton recipe in `depends`, `contrib/amqp/`, `proton_test.py`, `--enable-proton`), as zcashd did; ZMQ stays.
 - **Windows ZMQ** -- Review enabling ZMQ in Windows builds (`build-win.sh` passes `--disable-zmq`): need, implementation, tests.
@@ -285,6 +285,6 @@ The floor is in BUILD_ZERO "Scope": a 24.04 build needs `GLIBC_2.28` and `GLIBCX
 | CI | -- | No hosted runner; no `actions/checkout` in a container (CONTRIBUTING "Continuous integration") |
 | Windows cross-build | Wine 3.0 | MXE and the `release-win.sh` Wine start not verified |
 | Time sync | systemd 237 | Other commands (README "Clock") |
-| Shell | bash 4.4 | Below the bash 5 that `zcutil/fmessage.sh` requires, with no bash 5 package; decide between a binary bash 5.3 (Homebrew on Linux or conda-forge) and a check at 4.4, which every script meets, since none uses a bash 5 feature |
+| Shell | bash 4.4 | Meets the bash 4 minimum of `zcutil/fmessage.sh`; scripts are not yet run under it |
 
-Alternative to decide first: make 22.04 the floor, build releases in an `ubuntu:22.04` container, set `MAX_VERSIONS` to its versions, and add a 22.04 CI build. Plan: try 18.04 first and fall back to 20.04 (glibc 2.31, bash 5.0, Python 3.8, which is below the required 3.10 as on 18.04). On an 18.04 host, VM, or `ubuntu:18.04` container, resolve the Shell row first, then run `check-setup.sh` with Python 3.10, `build-release.sh`, the release bar, and `release-linux.sh`; start the binaries on 18.04, 20.04, 22.04, and 24.04. Write the `.deb` dependency from the build host (`dpkg-query -W -f '${Version}' libc6`). Record the outcome in each release's notes, "Compatibility".
+Alternative to decide first: make 22.04 the floor, build releases in an `ubuntu:22.04` container, set `MAX_VERSIONS` to its versions, and add a 22.04 CI build. Plan: try 18.04 first and fall back to 20.04 (glibc 2.31, bash 5.0, Python 3.8, which is below the required 3.10 as on 18.04). On an 18.04 host, VM, or `ubuntu:18.04` container, run `check-setup.sh` with Python 3.10, `build-release.sh`, the release bar, and `release-linux.sh`; start the binaries on 18.04, 20.04, 22.04, and 24.04. Write the `.deb` dependency from the build host (`dpkg-query -W -f '${Version}' libc6`). Record the outcome in each release's notes, "Compatibility".

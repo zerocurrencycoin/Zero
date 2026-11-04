@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Run each test_bitcoin (Boost) suite separately and report pass/fail per suite.
-# Usage: ./contrib/run-boost-individual.sh [--exclude=SUITE,SUITE,...]
+# Usage: ./contrib/boost-suites.sh [--exclude=SUITE,SUITE,...]
 
 set -e
-ME="run-boost-individual"
+ME="boost-suites"
 # shellcheck disable=SC1091
 . "$(dirname "${BASH_SOURCE[0]}")/../zcutil/fzero.sh"
 cd "$REPO_ROOT"
@@ -13,8 +13,8 @@ DEFAULT_EXCLUDE="Checkpoints_tests"
 LOG_DIR="${LOG_DIR:-$ZERO_BUILD_DIR/test-logs}"
 mkdir -p "$LOG_DIR"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-LOG="$LOG_DIR/${TIMESTAMP}-boost-individual.log"
-RESULTS="$LOG_DIR/${TIMESTAMP}-boost-individual.txt"
+LOG="$LOG_DIR/${TIMESTAMP}-boost-suites.log"
+RESULTS="$LOG_DIR/${TIMESTAMP}-boost-suites.txt"
 
 EXCLUDE="$DEFAULT_EXCLUDE"
 for arg in "$@"; do
