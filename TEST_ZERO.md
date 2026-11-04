@@ -132,7 +132,7 @@ After a change to a build, test, or ops script or to its settings, run `./contri
 - The `check-setup.sh` and `check-release.sh` receipts.
 - `prune_logs` on scratch files.
 - `fetch-params.sh` with the parameters present.
-- `checksums.sh` and `--verify` on scratch files.
+- `checksums.sh` on a scratch directory, `--verify`, and a line appended through `-o -`.
 - `zero-conf.sh lab` into a scratch directory.
 - `ops-validate.sh short`.
 - The merge gate, then `--single --large` C++.

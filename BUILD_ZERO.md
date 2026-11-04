@@ -92,7 +92,7 @@ The `zcutil` scripts; each lists its options with `--help`:
 | `check-release.sh` | Checks that tree, version, and build match a release tag | Release |
 | `build-release.sh` | Runs `check-setup.sh`, `check-release.sh --levels=tree`, `build.sh`, then `check-release.sh` on the build: levels `tree,configure,build`, or `tree,configure` with `--win`, or the given `--levels` | Release |
 | `release-linux.sh`, `release-macos.sh`, `release-win.sh` | Stage, sign, and archive the binaries of one platform | Release |
-| `checksums.sh` | Writes or verifies the `SHA256SUMS` of a directory, `artifacts/` by default | Release |
+| `checksums.sh` | Writes `SHA256SUMS` lines for given archives or a directory (`artifacts/` by default), to a file or stdout; verifies them | Release |
 | `fzero.sh`, `fmessage.sh` | Shared helpers and messages, sourced by the scripts above | -- |
 
 `zcutil/build.sh` runs four stages every time:
@@ -189,13 +189,9 @@ dpkg-deb -c artifacts/linux-zero-v<ver>.deb
 
 `release-win.sh` starts the zipped binaries under Wine (`sudo apt install -y wine`) in a temporary prefix and datadir and fails unless `zerod.exe -version` reports the version, a regtest start reaches "Done loading", `zero-cli.exe getblockchaininfo` answers, and `stop` ends with "Shutdown: done", in under 30 s. Without Wine, pass `--no-smoke` to `release-win.sh` and `--no-wine` to `check-setup.sh --win` or `build-release.sh --win`, and start `zerod.exe` from the zip on Windows.
 
-**Checksum.** After the last signing step, copy the release's final archives into an empty directory DIR and run `./zcutil/checksums.sh DIR` and `./zcutil/checksums.sh --verify DIR`. Zerowallet's release uses the same script over its archives. `artifacts/SHA256SUMS` lists every file in `artifacts/` and is not published. `SHA256SUMS` is unsigned until a method is decided; CI artifacts are not releases.
+**Checksum.** After the last signing step, write one `SHA256SUMS` over the final archives of the release and of a release published with it, such as Zerowallet's: `./zcutil/checksums.sh FILE...` writes `SHA256SUMS` in the current directory, one line per file with its bare name, and `-o -` prints the lines so a script can append them (`checksums.sh -o - FILE... >> SHA256SUMS`). Put `SHA256SUMS` beside the archives and check it with `./zcutil/checksums.sh --verify SHA256SUMS`, then attach the same file to each release; users verify with `--ignore-missing` (README "Install"). `artifacts/SHA256SUMS`, rewritten by each `release-*.sh` over every file in `artifacts/`, is not published. `SHA256SUMS` is unsigned until a method is decided; CI artifacts are not releases.
 
-**Publish.** The body is `doc/release-notes/release-notes-X.Y.Z.md`: changes against the previous published release.
-
-```bash
-gh release create vX.Y.Z DIR/* --title "Zero vX.Y.Z" --notes-file doc/release-notes/release-notes-X.Y.Z.md
-```
+**Publish.** On the GitHub Releases page of the repository: draft a new release on the existing tag `vX.Y.Z`, title `Zero vX.Y.Z`, body from `doc/release-notes/release-notes-X.Y.Z.md` (changes against the previous published release), and attach the release's archives and `SHA256SUMS`; then publish.
 
 **Master.** After publishing, fast-forward `master` to the release branch:
 

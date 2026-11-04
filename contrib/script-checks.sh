@@ -115,6 +115,12 @@ echo a >"$SUM_DIR/a.txt"
 echo b >"$SUM_DIR/b.txt"
 step checksums 0 ./zcutil/checksums.sh "$SUM_DIR"
 step checksums-verify 0 ./zcutil/checksums.sh --verify "$SUM_DIR"
+echo c >"$SUM_DIR/c.txt"
+# shellcheck disable=SC2016  # the inner bash expands its own variables
+step checksums-append 0 bash -c '
+  zcutil/checksums.sh -o - "$1/c.txt" >>"$1/SHA256SUMS"
+  [ "$(wc -l <"$1/SHA256SUMS")" -eq 3 ] && zcutil/checksums.sh --verify "$1"
+' _ "$SUM_DIR"
 step zero-conf 0 ./contrib/zero-conf.sh lab -dir "$(mktemp -d /tmp/zconf.XXXXXX)"
 step ops-validate-short 0 ./contrib/ops-validate.sh short
 

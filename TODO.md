@@ -21,7 +21,7 @@ Tasks for v4.1.0, in order; procedures in BUILD_ZERO "Release". The Linux, macOS
 1. **Signing decision** -- Choose for v4.1.0: ship as built (`SHA256SUMS` and Windows unsigned, macOS ad-hoc); add a detached signature of each `SHA256SUMS`, which needs a key holder and a published fingerprint and leaves the archives unchanged; or also Authenticode and a Developer ID with notarization, which repackage Windows and macOS. Full scope: item "Release signing".
 2. **Release notes** -- Complete `doc/release-notes/release-notes-4.1.0.md` here and in Zerowallet.
 3. **Commits** -- Commit the documents and release notes on `zero-410` and `zerowallet-410` and push; the `v4.1.0` tags stay on the built commits.
-4. **Checksums** -- Write and verify one `SHA256SUMS` for Zero and one for Zerowallet, each over its own archives, with the signature of task 1.
+4. **Checksums** -- Write and verify one `SHA256SUMS` over the Zero and Zerowallet archives (BUILD_ZERO "Checksum"), attached to both releases, with the signature of task 1.
 5. **GitHub releases** -- Publish Zero and Zerowallet v4.1.0 with their notes.
 6. **Master** -- Fast-forward Zero `master` to `zero-410`. Zerowallet `master` shares no history with `zerowallet-410`: tag it `archive/master-2025`, then set it to `zerowallet-410`.
 7. **Announcement** -- Announce both releases with links to the GitHub releases and `SHA256SUMS` on the channels chosen.
@@ -121,7 +121,7 @@ Tasks for v4.1.0, in order; procedures in BUILD_ZERO "Release". The Linux, macOS
 - **Version tooling** -- Add `zcutil/set-version.sh` as the one way to set the version, per Full description "Version tooling"; postponed.
 - **Release signing** -- Decide the `SHA256SUMS` signature method and key holder; sign Windows with Authenticode (`release-win.sh --sign-pkcs12`) and macOS with a Developer ID and notarization (`release-macos.sh --sign --notarize`), for Zero and Zerowallet; add the sign and verify commands to BUILD_ZERO "Release"; postponed.
 - **Ubuntu 18.04 build** -- Build, test, and package the Linux release on Ubuntu 18.04, or on 20.04 if 18.04 fails, so miners, pools, and exchanges that stay on older systems get a release that runs there, per Full description "Older Ubuntu"; postponed.
-- **Old pre-releases** -- After item "Ubuntu 18.04 build", delete the GitHub pre-releases `v4.0.1-RC-18` and `v4.0.1-RC-24` with their tags (`gh release delete <tag> --cleanup-tag`); postponed.
+- **Old pre-releases** -- After item "Ubuntu 18.04 build", delete the GitHub pre-releases `v4.0.1-RC-18` and `v4.0.1-RC-24` and their tags on the GitHub Releases and Tags pages; postponed.
 - **Deprecation baseline** -- Decide whether each release sets `APPROX_RELEASE_HEIGHT` to its height, as zcashd does, and the window length (BUILD_ZERO "Release constants"); v4.1.0 inherits an earlier release's shutdown height. Drop the change-history comment in `src/deprecation.h` with the next edit; postponed.
 - **Checkpoint update** -- Add a mainnet checkpoint and raise `nMinimumChainWork` (BUILD_ZERO "Release constants") from a block well below the tip: its hash from `getblockhash` on two independently synced nodes, the transaction count and rate from `getchaintxstats`, and `chainwork` from `getblockheader`; postponed until the effects are known, pools and exchanges are coordinated, and a node on a refused branch can be detected and recovered.
 

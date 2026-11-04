@@ -6,54 +6,85 @@ set -euo pipefail
 ME="checksums"
 # shellcheck disable=SC1091
 . "$(dirname "${BASH_SOURCE[0]}")/fzero.sh"
+# A DIR argument is relative to where the script is run; the default is the repository's artifacts/.
+CALLER_DIR=$PWD
 cd "$REPO_ROOT"
 
 usage() {
   cat <<'USAGE'
-Usage: zcutil/checksums.sh [--verify] [DIR]
+Usage: zcutil/checksums.sh [-o OUT] FILE...
+       zcutil/checksums.sh [-o OUT] [DIR]
+       zcutil/checksums.sh --verify [SUMS]
 
-Write DIR/SHA256SUMS covering every file in DIR (default: artifacts), or check
-the files against an existing SHA256SUMS with --verify. The file uses the
-sha256sum format, so operators can check it with `sha256sum -c SHA256SUMS` on
-Linux or `shasum -a 256 -c SHA256SUMS` on macOS.
+Write SHA256SUMS lines, one per file with its bare file name, or check files against them.
 
-Run after platform signing (codesign, Authenticode): signing changes the files.
-SHA256SUMS itself and its signatures (SHA256SUMS.asc, SHA256SUMS.sig) are not listed.
-
-  --verify     check DIR against DIR/SHA256SUMS; exit 1 on any mismatch
+  FILE...      hash these files; OUT defaults to SHA256SUMS in the current directory
+  DIR          hash every file in DIR except sums and signatures; OUT defaults to
+               DIR/SHA256SUMS (DIR defaults to the repository's artifacts/)
+  -o OUT       write to OUT, replacing it; - writes to stdout, so a script can append
+               with: checksums.sh -o - FILE... >> SHA256SUMS
+  --verify     check the files listed in SUMS (a file, or a DIR holding SHA256SUMS;
+               default artifacts/) that are present beside it; exit 1 on any mismatch
   -h | --help  this text
+
+Verification looks the names up beside SUMS, so keep the files there to check them:
+`sha256sum --ignore-missing -c SHA256SUMS` on Linux, `shasum -a 256 --ignore-missing -c
+SHA256SUMS` on macOS. Run after platform signing (codesign, Authenticode).
 USAGE
 }
 
 VERIFY=0
-DIR="artifacts"
+OUT=
+ARGS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --verify) VERIFY=1; shift ;;
+    -o) OUT=$2; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     -*) usage >&2; exit 2 ;;
-    *) DIR="$1"; shift ;;
+    /*) ARGS+=("$1"); shift ;;
+    *) ARGS+=("$CALLER_DIR/$1"); shift ;;
   esac
 done
 
-[ -d "$DIR" ] || err "directory not found: $DIR"
-cd "$DIR"
-
 if [ "$VERIFY" -eq 1 ]; then
-  [ -f SHA256SUMS ] || err "no SHA256SUMS in $DIR"
-  sha256_cmd -c SHA256SUMS || err "checksum mismatch in $DIR"
-  step_done "Verify SHA256SUMS"
+  SUMS=${ARGS[0]:-$REPO_ROOT/artifacts}
+  [ -d "$SUMS" ] && SUMS="$SUMS/SHA256SUMS"
+  [ -f "$SUMS" ] || err "no sums file: $SUMS"
+  cd "$(dirname "$SUMS")"
+  sha256_cmd --ignore-missing -c "$(basename "$SUMS")" || err "checksum mismatch in $SUMS"
+  step_done "Verify $(basename "$SUMS")"
   exit 0
 fi
 
 FILES=()
-while IFS= read -r f; do FILES+=("$f"); done < <(
-  find . -maxdepth 1 -type f ! -name 'SHA256SUMS' ! -name 'SHA256SUMS.*' ! -name '.*' | sed 's|^\./||' | LC_ALL=C sort
-)
-[ "${#FILES[@]}" -gt 0 ] || err "no files to hash in $DIR"
+if [ "${#ARGS[@]}" -eq 0 ] || { [ "${#ARGS[@]}" -eq 1 ] && [ -d "${ARGS[0]}" ]; }; then
+  DIR=${ARGS[0]:-$REPO_ROOT/artifacts}
+  [ -n "$OUT" ] || OUT="$DIR/SHA256SUMS"
+  while IFS= read -r f; do FILES+=("$DIR/$f"); done < <(
+    cd "$DIR" && find . -maxdepth 1 -type f ! -name 'SHA256SUMS*' ! -name '.*' | sed 's|^\./||' \
+      | LC_ALL=C sort
+  )
+else
+  [ -n "$OUT" ] || OUT="$CALLER_DIR/SHA256SUMS"
+  FILES=("${ARGS[@]}")
+fi
+[ "${#FILES[@]}" -gt 0 ] || err "no files to hash"
+[ "$OUT" = - ] || case "$OUT" in /*) ;; *) OUT="$CALLER_DIR/$OUT" ;; esac
 
-sha256_cmd "${FILES[@]}" > SHA256SUMS.tmp
-mv SHA256SUMS.tmp SHA256SUMS
-sha256_cmd -c SHA256SUMS >/dev/null || err "written SHA256SUMS does not verify"
-step_done "Write SHA256SUMS (${#FILES[@]} files)"
-notice "$DIR/SHA256SUMS"
+# One line per file, "<hash>  <bare name>", hashed from the file's own directory.
+lines() {
+  local f
+  for f in "${FILES[@]}"; do
+    [ -f "$f" ] || err "not a file: $f"
+    (cd "$(dirname "$f")" && sha256_cmd "$(basename "$f")")
+  done
+}
+if [ "$OUT" = - ]; then
+  lines
+else
+  lines >"$OUT.tmp"
+  mv "$OUT.tmp" "$OUT"
+  step_done "Write $(basename "$OUT") (${#FILES[@]} files)"
+  notice "$OUT"
+fi
