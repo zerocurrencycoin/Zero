@@ -6,19 +6,34 @@ Needs a build per BUILD_ZERO "Build".
 
 ## Run
 
-| Use | Command |
-|-----|---------|
-| Merge gate: C++ gate filters and Tier A | `./contrib/run-tests.sh --strict` |
-| Release test run: adds Tiers B and E | `./contrib/run-tests.sh --all --strict` |
-| Full suite with the ELF hardening checks (Linux) | `./contrib/run-tests.sh --suite` |
-| C++ only | `./contrib/run-tests.sh --no-python --strict` |
-| Large tests alone after the rest: Tier L and the Sprout-proof GTests | add `--large` |
-| One tier | `./qa/pull-tester/rpc-tests.sh -A` (or `-B`, `-E`, `-L`, `-Bfail`, `-Efail`) |
-| One RPC script | `./qa/pull-tester/rpc-tests.sh <basename>`; outside the runner: `qa/rpc-tests/README.md` |
+`./contrib/run-tests.sh [mode] [options] [rpc_test]`; the default mode is the merge gate: the C++ gate filters, then Tier A.
 
-`--strict` makes a failed step exit 1; without it `run-tests.sh` prints `WARNING` and exits 0. Below 4 cores, or with `--single`, every step runs alone, GTest before Boost; otherwise they run in parallel. Below 6 GiB of memory, or with `--small`, no 3 GiB step runs; `--large` overrides `--small` and that gate. A script that calls `skip_test` exits 0 without running. Logs and `<stamp>-rpc-times.csv`, the seconds per RPC script, are in `.build/test-logs/`. The release run takes about 25 minutes on ARM64 macOS and about 47 on a 2-core 4 GB Linux host (`<stamp>-rpc-times.csv`).
+| Mode | Runs |
+|------|------|
+| (none) | Merge gate: utilities, C++ gate filters, Tier A |
+| `--all` | Release test run: adds Tiers B and E (`rpc-tests.sh -all`) |
+| `--fail` | Only the C++ tests excluded from the gate (`qa/zcash/test_filters.sh`) |
+| `--rpcfail` | `rpc-tests.sh -rpcfail`: `Bfail` then `Efail`, diagnostic; no C++ |
+| `--suite` | `qa/zcash/full_test_suite.py` with the ELF hardening checks; ELF stages skipped on macOS |
+| `rpc_test` | One `qa/rpc-tests` script by name; no C++ |
 
-Scripts run with `$PYTHON` or their `python3` shebang. The RPC cache `<repo>/cache/` is rebuilt to height 725 when missing. Each script process takes 8 P2P ports in 24000-26999 and 8 RPC ports in 27000-29999 at offset `8 * pid % 2991` (`p2p_port`, `rpc_port` in `test_framework/util.py`), so scripts whose PIDs differ by less than 373 can run in parallel. `--jobs` parallelizes Tier A only; run the gates serially, because `--jobs` above 1 is reported to hang `paymentdisclosure`.
+| Option | Effect |
+|--------|--------|
+| `--strict` | Exit 1 if a step failed; without it, `WARNING` and exit 0 |
+| `--quick` | Utilities, secp256k1, univalue, `check-symbols`, `check-security` only |
+| `--no-python` | No RPC scripts |
+| `--build-checks` | Also `make check-security` |
+| `--jobs=N` | Tier A scripts N at a time; the gates run serially, since more than 1 is reported to hang `paymentdisclosure` |
+| `--single` | Every step alone, GTest before Boost; automatic below 4 cores |
+| `--small` | No 3 GiB step; automatic below 6 GiB of memory |
+| `--large` | Also Tier L and the `GTEST_SPROUT_PROOF` tests, each alone after the rest; overrides `--small` and the memory gate |
+| `ZERO_MINE_COINBASE=1` | Environment: mine 1000 blocks for the `get_coinbase_address` tests |
+
+One tier or script without the C++ steps: `./qa/pull-tester/rpc-tests.sh -A` (or `-B`, `-E`, `-L`, `-Bfail`, `-Efail`), or `./qa/pull-tester/rpc-tests.sh <basename>`; one script outside the runner: `qa/rpc-tests/README.md`.
+
+A script that calls `skip_test` exits 0 without running. Logs and `<stamp>-rpc-times.csv`, the seconds per RPC script, are in `.build/test-logs/`. The release run takes about 25 minutes on ARM64 macOS and about 47 on a 2-core 4 GB Linux host (`<stamp>-rpc-times.csv`).
+
+Scripts run with `$PYTHON` or their `python3` shebang. The RPC cache `<repo>/cache/` is rebuilt to height 725 when missing. Each script process takes 8 P2P ports in 24000-26999 and 8 RPC ports in 27000-29999 at offset `8 * pid % 2991` (`p2p_port`, `rpc_port` in `test_framework/util.py`), so scripts whose PIDs differ by less than 373 can run in parallel.
 
 ---
 
@@ -109,6 +124,17 @@ Which OS gates block a release is decided per release.
 | `live` | A node on the operator datadir | Release candidate against real data |
 | `copy`, `reindex`, `rescan`, `bootstrap` | Stopped source datadir; snapshot archives or a `bootstrap.dat` copy | Reindex, import, rescan, index settings, or wallet sync changes |
 
+**Unit costs.** `./contrib/host-bench.sh` times a host for comparison: CPU and memory, the parameter load at node start, and `zcbenchmark` proof creation and verification on an isolated regtest node (ports 23961 and 23971); results go to `.build/test-logs/<stamp>-host-bench.txt`.
+
+| Option | Effect |
+|--------|--------|
+| `-n SAMPLES` | Samples per `zcbenchmark` type (default 3) |
+| `--cpp` | Also times Boost, then GTest with the gate filter, each alone |
+| `--script NAME` | Also runs `qa/rpc-tests/NAME.py` with `--nocleanup --tracerpc` and keeps its node logs |
+| `--params` | Also downloads the proving parameters into a scratch `HOME` and times the download and each file's SHA-256 |
+
+**Boost suites one by one.** `./contrib/boost-suites.sh [--exclude=SUITE,...]` runs each `test_bitcoin` suite as its own process and writes `<stamp>-boost-suites.log` and `.txt` with pass or fail per suite; `Checkpoints_tests` is excluded by default.
+
 `mine` generates on regtest (48,5), never on mainnet. `verifyeq` and `solveeq` time (192,7) with `zcbenchmark`, which cannot select the tromp solver; tromp runs only in the mainnet miner (README "Optional CPU mining").
 
 **Zerowallet.** Without sending:
@@ -145,5 +171,11 @@ After a change to a build, test, or ops script or to its settings, run `./contri
 | Linux x86_64 build host | `./contrib/script-checks.sh` | `--large` and `--params` when their time, memory, and download are agreed |
 | Linux with fewer than 4 cores or 6 GiB | `./contrib/script-checks.sh` | The gate log shows the automatic `--single` and `--small` notes |
 | Windows | Not yet: TODO "Windows tests" | |
+
+| Option | Effect |
+|--------|--------|
+| `--no-gate` | Skips the merge gate and the `--single --large` C++ run, the two longest steps |
+| `--large` | Also Tier L alone (`rpc-tests.sh -L`; 3 to 4 GiB, minutes per script) |
+| `--params` | Also `host-bench.sh --params`: a 741 MiB download into a scratch `HOME`, timed |
 
 Each run writes `.build/test-logs/<stamp>-script-checks.csv` (step, exit, expected exit, wall seconds, result), `<stamp>-script-checks-host.txt`, and one log per step; compare the CSV files of the hosts step by step, and read a failed step's log. The release scripts write `artifacts/`, and `build-release.sh` needs a committed tree, so they run per BUILD_ZERO "Release" in a separate clone at a commit; `build-win.sh` and `release-win.sh` run on the Linux host with MXE.
