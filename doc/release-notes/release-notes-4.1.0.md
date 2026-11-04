@@ -10,7 +10,7 @@ Zero **v4.1.0** full node (`zerod`, `zero-cli`, `zero-tx`): improvement, bug-fix
 
 - Back up `wallet.zero` before upgrading. Build from the tag or use the release archives.
 - `-blocknotify`, `-walletnotify`, and `-alertnotify` do not run in release builds; see README "Configuration".
-- `-alerts` is removed with the P2P alert system: Zero never set a valid alert key, so no network alert could validate, and peers relaying alerts were penalized. An `alerts=` line in `zero.conf` is ignored. `-alertnotify` still reports this node's deprecation and long-fork warnings in builds with `ENABLE_SYSTEM_COMMAND`.
+- `-alerts` is removed with the P2P alert system: Zero never set a valid alert key, so no network alert could validate, and peers relaying alerts were penalized. An `alerts=` line in `zero.conf` is ignored. `-alertnotify` still reports this node's deprecation, long-fork, and unexpected block-rate warnings in builds with `ENABLE_SYSTEM_COMMAND`.
 - `getalldata` clients: treat error -34 (`RPC_DATA_CONTINUE`) as "retry later". Omitting argument 2 (`transactiontype`) now returns the last 7 days; pass 0 for full history.
 - Scripts that match message text: RPC errors and log lines say Zero instead of Zcash; `startalias` and `startzeronode` report "Zeronode list syncing, please wait. Current status: ..." while the zeronode list syncs.
 - LevelDB keeps up to 256 table files per database open (64 before). On 64-bit hosts they are memory-mapped and hold no file descriptors.
@@ -18,7 +18,7 @@ Zero **v4.1.0** full node (`zerod`, `zero-cli`, `zero-tx`): improvement, bug-fix
 
 ## RPC
 
-- `getalldata`: argument 2 defaults to 7 days, and 0 returns up to 10 years. Soft error -34 while a call is in flight, or within `-rpcdatacontinue` seconds of the last success (default 20; 0 disables the time gate).
+- `getalldata`: argument 2 defaults to 7 days, and 0 returns up to 10 years. Soft error -34 while a call is in flight, or within `-rpcdatacontinue` seconds of the last success (default 20; 0 disables the time gate). The call form `0 0 0 <watch-only>` of Zerowallet 2.0.0 to 4.0.0 gets the previous result instead of -34 while the chain tip and the wallet are unchanged; `debug.log` notes the first such reply.
 - A full RPC work queue returns HTTP 503 and logs one warning per episode; limit set by `-rpcworkqueue`.
 - New `getdbinfo`: `-dbcache` budgets, live fill of the UTXO cache, and LevelDB block-cache capacity and statistics.
 - `getrawtransaction` and `decoderawtransaction` help documents the `size` field.
@@ -28,7 +28,7 @@ Zero **v4.1.0** full node (`zerod`, `zero-cli`, `zero-tx`): improvement, bug-fix
 
 ## Wallet
 
-- Fixed a crash: the zs_* history RPCs and `getalldata`, called during `-reindex` or initial sync, could make the node crash later when it imported the blocks holding archived transactions.
+- Fixed a crash: the zs_* history RPCs, `getalldata`, and `z_getmigrationstatus`, called during `-reindex` or initial sync, could make the node crash later when it imported the blocks holding archived transactions.
 - `getwalletinfo` adds `note_tx_count`, `sprout_note_count`, and `sapling_note_count`.
 - Opt-in witness options `-walletwitness=<mode>` (`ibd-defer`, `rebuild`) and `-walletwitnessnote`; debug option `-walletwitnessstats`. Details: `zerod -help`.
 - While the witness cache rebuilds, `stop`, `help`, `getblockcount`, `getblockchaininfo`, and `getnetworkinfo` remain available.
@@ -38,6 +38,7 @@ Zero **v4.1.0** full node (`zerod`, `zero-cli`, `zero-tx`): improvement, bug-fix
 
 - An interrupted `-reindex` resumes from the last fully scanned `blk` file. A `reindex=` line in `zero.conf` produces a startup warning.
 - A shutdown request during block index load at startup takes effect immediately.
+- `zerod` checks the size of the three proving-parameter files at startup; a wrong-size file stops it with a message naming the file.
 - `contrib/zero-conf.sh` writes a `zero.conf` from `contrib/conf-templates/`; `--help` lists the templates.
 - A new datadir records its index settings without starting a reindex; the settings and their reindex rule are in README "Index settings".
 - Importing `bootstrap.dat` or `-loadblock` files logs blocks the node already has (one line per 1000) only with `-debug=reindex`, as in zcashd and Bitcoin Core.
@@ -46,6 +47,7 @@ Zero **v4.1.0** full node (`zerod`, `zero-cli`, `zero-tx`): improvement, bug-fix
 
 ## Build, release, and tests
 
+- `zero-fetch-params` works when installed alone, verifies downloads on current macOS, and moves a wrong-size file to `<name>.bad` before downloading it again.
 - Release archives with one `SHA256SUMS` file: Linux `.tgz` and `.deb` (package `zero`, with `zero-fetch-params`; install per README "Install"), macOS arm64 `.zip` with `zero-fetch-params`, Windows `.zip`.
 - macOS binaries carry the linker's ad-hoc signature, without a Developer ID signature or notarization; after a browser download, remove the quarantine flag per README "Install".
 - The Windows archive is started once under Wine before release: version, a regtest start, an RPC call, and shutdown.
