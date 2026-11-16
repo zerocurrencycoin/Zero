@@ -6,7 +6,7 @@
 
 **Include:** Operator setup, spork effects, coinbase order summary, P2P/discovery, operator-visible reorg policy.
 
-**Exclude:** `CZeronodeWalletInterface` and `--disable-wallet` (**`ZeroNodeDev.md`**); TNT execution catalog (**`UpdateZero.md`** section **3.5**); ZND anchors (**`ZeroNodeDev.md`** section **4**); test phases (**`ZeroNodeDev.md`** section **5**); file map (**`~/Work/ZK/ZeroPerf/TENTZero.md`**); emission tables (**`ZERO_COIN.md`**); family reorg compare (**`~/Work/ZK/ZKs/Comparison.md`** section **14.5**); insight/explorer flags (**`ZeroStruct.md`**).
+**Exclude:** `CZeronodeWalletInterface` and `--disable-wallet` (**`ZeroNodeDev.md`**); TNT execution catalog (**`UpdateZero.md`** section **3.5**); ZND anchors (**`ZeroNodeDev.md`** section **4**); test phases (**`ZeroNodeDev.md`** section **5**); file map (**`~/Work/ZK/ZeroPerf/TENTZero.md`**); emission tables (**`ZERO_COIN.md`**); family reorg compare (zk-dir `Comparison.md` ###Reorg bounds); insight/explorer flags (**`ZeroStruct.md`**).
 
 Developer documents in **UpdateZero.md** section **1**. **Developers:** **`ZeroNodeDev.md`**.
 
@@ -74,7 +74,7 @@ If a most-work fork would disconnect **more than 99** blocks, this node logs, sh
 
 A reorg of **100--719** blocks therefore takes this process **off relay** while collateral can still be immature. That is accepted operator behavior, not a pending cap change. Do not raise 99 toward 720 (witness cache is `WITNESS_CACHE_SIZE = MAX_REORG_LENGTH + 1` = 100 slots). Do not copy TENT unbounded follow.
 
-Family compare: **`~/Work/ZK/ZKs/Comparison.md`** section **14.5**. Catalog IDs **TNT-02** / **TNT-03**: **`UpdateZero.md`** section **3.5.1** (keep 99; no scheduled policy change).
+Family compare: zk-dir `Comparison.md` ###Reorg bounds. Catalog IDs **TNT-02** / **TNT-03**: **`UpdateZero.md`** section **3.5.1** (keep 99; no scheduled policy change).
 
 ---
 
@@ -100,6 +100,6 @@ Regtest runner: **`TEST_ZERO.md`**. Zeronode phases A-F: **`ZeroNodeDev.md`** se
 | File map | **`~/Work/ZK/ZeroPerf/TENTZero.md`** |
 | TNT catalog | **`UpdateZero.md`** section **3.5** |
 | Economics | **`ZERO_COIN.md`** |
-| Reorg family | **`~/Work/ZK/ZKs/Comparison.md`** section **14.5** |
+| Reorg family | zk-dir `Comparison.md` ###Reorg bounds |
 | CVE posture | **`ZcashFixes.md`** |
 | Maintainer map | **`UpdateZero.md`** section **1** |

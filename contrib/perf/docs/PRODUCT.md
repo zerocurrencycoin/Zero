@@ -269,15 +269,14 @@ and its Sapling counterpart (an unknown note leaves its witness unset), and
 generates 101. Verified to fail identically with the changes stashed, so it is
 environmental and pre-existing.
 
-**Ecosystem comparison** (project-neutral, no plan): `ZKs/Comparison.md` §5.7.
+**Ecosystem comparison** (project-neutral, no plan): zk-dir `Comparison.md` ###Note witnesses.
 
 **Related, and cheap: the redundant coinbase filter.** `find_utxos`
 (`asyncrpcoperation_sendmany.cpp`) passes `fAcceptCoinbase` to
 `AvailableCoins` and then re-tests `isCoinbase && fAcceptCoinbase==false` in
 the loop over the result. The second test is unreachable -- the first already
 removed every coinbase output. Behaviour is unaffected; it is inherited, and
-Zclassic, Hush, TENT and Pirate all carry it identically
-(`ZKs/Comparison.md` S5.7).
+Zclassic, Hush, TENT and Pirate all carry it identically.
 
 **Ycash shows the fix worth copying.** It moved the loop's filters into the
 callee -- `AvailableCoins` gained `fOnlySpendable`, `nMinDepth` and
@@ -510,7 +509,7 @@ still carries the inherited comment saying it should not:
 
 Zcash implemented it in `90fc0eaa4` (2022-05-04, "Add anchor depth parameter to
 Get*NoteWitnesses") and rewrote the comment to describe the behaviour. Every
-surveyed clone kept the TODO (`ZKs/Comparison.md` S5.7).
+surveyed clone kept the TODO.
 
 **What it involves:**
 
@@ -521,7 +520,7 @@ surveyed clone kept the TODO (`ZKs/Comparison.md` S5.7).
 | Failure | `if (it == end) return false` -- which is why the getters become `bool` |
 | Config | Zcash exposes `-anchorconfirmations`, 1-100, `DEFAULT_ANCHOR_CONFIRMATIONS = 3` |
 
-**Across the family** [Verified, `ZKs/Comparison.md` S5.7]: only Zcash has an
+**Across the family** [Verified, zk-dir `Comparison.md` ###Note witnesses]: only Zcash has an
 anchor-depth constant. Zero, Ycash, TENT, Zclassic, Hush and Pirate all select
 `witnesses.front()`, and all `push_front` per block, so **every clone anchors
 at the tip** -- depth 1 in Zcash's terms. The N-10 in the inherited comment was
@@ -559,8 +558,7 @@ denomination selection (`ONLY_DENOMINATED`,
 better interface. TENT is worth reading for zeronode/masternode lineage; for
 this it is a peer, not a source.
 
-**The improvement is Ycash's**, and it is two separable pieces
-(`ZKs/Comparison.md` S5.7):
+**The improvement is Ycash's**, and it is two separable pieces:
 
 | # | Change | Effort | Effect |
 |---|--------|--------|--------|

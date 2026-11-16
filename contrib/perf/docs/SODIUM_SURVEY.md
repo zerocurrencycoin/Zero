@@ -6,7 +6,7 @@ itself.
 
 ## 1. Peers, for context
 
-Cross-repo comparison lives in `Comparison.md` (out of tree) S9. In short: Zero at
+Cross-repo comparison lives in zk-dir `Comparison.md` ###Libraries. In short: Zero at
 1.0.21 was ahead of every peer surveyed (Zcash 1.0.20, others 1.0.18), and
 Zcash has moved blake2b out of libsodium into Rust entirely -- which is the
 precedent for Zero's own uniblake work.

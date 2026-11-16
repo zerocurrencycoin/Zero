@@ -9,9 +9,9 @@
 
 **Include:** Datadir and LevelDB keys; `-dbcache` and cache split; flags tied to workloads; `ConnectBlock` index path; wallet ops that hit the chain; RPC clients; **external client integration** (Insight stack, zerowallet requirement matrices, cross-doc map); brief zeronode cache role. Occasional Zcash/Pirate notes **only** to orient on zerod today or likely direction.
 
-**Exclude:** Node **status FSM**, RPC soft-path conditions, and UI presentation maps (**`StatusTransitions.md`**); ecosystem/indexer compare (**`Comparison.md`**); port/cherry-pick execution (**`UpdateZero.md`**); zeronode operator/dev detail (**`ZeroNodes.md`**, **`ZeroNodeDev.md`**); wallet Qt UI (**`zerowallet400/UpdateWallet.md`**); local clone paths (**`ZKRepos.md`**); **zerocurrencycoin** org repo audit (**`~/Work/ZK/Repos/ZeroC.md`**); Insight nginx/Cloudflare/bitcore install steps (**`InsightBlock.md`**).
+**Exclude:** Node **status FSM**, RPC soft-path conditions, and UI presentation maps (**`StatusTransitions.md`**); port/cherry-pick execution (**`UpdateZero.md`**); zeronode operator/dev detail (**`ZeroNodes.md`**, **`ZeroNodeDev.md`**); wallet Qt UI (**`zerowallet400/UpdateWallet.md`**); Insight nginx/Cloudflare/bitcore install steps (**`InsightBlock.md`**).
 
-**Set rule:** **`ZeroStruct` ⊆ zerod structures + algorithms + per-client requirements from the node's perspective**. Status readiness vocabulary lives in **StatusTransitions.md**. No Blockbook port plan (**UpdateZero** section **4**); no cross-fork indexer tables (**Comparison** section **12**); no GitHub org disposition (**Repos/ZeroC**). Integration concern IDs use prefix **INT-NN** (section **11.7**); do not reuse **C-NN** from **UpdateZero** section **8** Completed.
+**Set rule:** **`ZeroStruct` ⊆ zerod structures + algorithms + per-client requirements from the node's perspective**. Status readiness vocabulary lives in **StatusTransitions.md**. No Blockbook port plan (**UpdateZero** section **4**); no cross-fork indexer tables (zk-dir `Comparison.md` ##Indexers and explorers); no GitHub org disposition. Integration concern IDs use prefix **INT-NN** (section **11.7**); do not reuse **C-NN** from **UpdateZero** section **8** Completed.
 
 Developer documents in **UpdateZero.md** section **1**, **Documentation map**. Regtest harness: **`TEST_ZERO.md`**.
 
@@ -399,7 +399,7 @@ Zero repo **`contrib/zero.conf`** is a **wallet** sample -- not Insight.
 | `-insightexplorer` | **Not** required -- indexer builds its own DB |
 | RPC pattern | `getblock` (verbosity 2), `getrawtransaction`, block hash walk |
 
-Zero org Blockbook port status: **`UpdateZero.md` section 4**. How other coins attach Blockbook: **`Comparison.md`** section **12**.
+Zero org Blockbook port status: **`UpdateZero.md` section 4**. How other coins attach Blockbook: zk-dir `Comparison.md` ###Indexing strategies.
 
 ### Emission and supply audit
 
@@ -421,7 +421,7 @@ Zero org Blockbook port status: **`UpdateZero.md` section 4**. How other coins a
 | `-insightexplorer` | Not required for standard compact-block path |
 | Wallet keys on node | Not required on server if clients hold keys |
 
-Zero does not ship lightwalletd; pairing is operator choice. Ecosystem compare: **`Comparison.md`** section **12**. Zero org repos and mobile stack: **`~/Work/ZK/Repos/ZeroC.md`**.
+Zero does not ship lightwalletd; pairing is operator choice. Ecosystem compare: zk-dir `Comparison.md` ##Light wallet servers. Zero org repos and mobile stack: zk-dir `ZeroC.md` ##Mobile wallets - Zero org vs ecosystem.
 
 ### Zeronode operator
 
@@ -581,7 +581,7 @@ Uncovered set at probe authoring: `checkbudgets`, `createmultisig`, `createspork
 | **Insight stack** | `~/Work/ZK/insight/error/bitcore-node-zero/` (e.g. `bitcoind.js`) | Method table ~line 175; `this.client.<camelCase>` |
 | **Insight HTTP routes** | `error/index.js` | `/supply`, `/zeronodestats`, `/saplingblocks/...` |
 | **Stats scripts** | `contrib/stats/chain_stats.py` | `rpc(cli, "<rpcname>", ...)` |
-| **Blockbook / lightwalletd** | **`UpdateZero.md` section 4**, **`Comparison.md`** section **12** | Separate infra; not in Zero org tree |
+| **Blockbook / lightwalletd** | **`UpdateZero.md` section 4**, zk-dir `Comparison.md` ##Indexers and explorers, ##Light wallet servers | Separate infra; not in Zero org tree |
 
 **Step 4 -- Prioritize new tests.** Sort by: client-critical (**section 11.5**, **11.4**) AND (**none** OR **param-only**). Current top gaps:
 
@@ -761,7 +761,7 @@ Insight must use **ZMQ** or RPC polling, not **`-blocknotify`** / **`-walletnoti
 |---------|--------------------------|
 | Zero Insight README | "Transparent **t-address** search via daemon addressindex RPCs; shielded z-addrs **not indexed chain-wide**" |
 | **`BUILD_ZERO.md`** section **4.6.2** | "Transparent P2PKH/P2SH addresses only; shielded payment addresses **not indexed chain-wide** (privacy design)" |
-| **`Comparison.md`** section **12** | "No strategy exposes **chain-wide shielded z-address balances**; transparent P2PKH/P2SH only for addressindex-style APIs" |
+| zk-dir `Comparison.md` ###Indexing strategies | "No strategy exposes **chain-wide shielded z-address balances**; transparent P2PKH/P2SH only for addressindex-style APIs" |
 | Zcash / Blockbook ecosystem | Indexers sync **transparent** UTXOs and outputs; shielded value visible only to wallets with viewing keys or in per-tx parsed fields, not as z-addr search |
 | Modern explorer UIs (e.g. zcashexplorer-style) | Label txs shielded vs transparent; pool-level shielded **aggregates** -- not per-z-addr balance lookup |
 
@@ -800,8 +800,7 @@ One owner per topic; elsewhere use a one-line pointer only (**UpdateZero.md** se
 | Insight prod ops | **`~/Work/ZK/insight/`** |
 | Wallet Qt / connect | **zerowallet400/UpdateWallet.md** |
 | Cherry-picks / Blockbook port / maintainer audit **C-NN** | **UpdateZero.md** |
-| Clone source diffs / cross-chain fork history | **`ZKs/Comparison.md`** |
-| Ecosystem compare (indexers, validators) | **`ZKs/Comparison.md`** section **12** |
+| Ecosystem compare (indexers, validators) | zk-dir `Comparison.md` ##Indexers and explorers |
 | RPC name matrix | **RPCs.csv** |
 | Test harness / **TST-NN** | **TEST_ZERO.md** |
 
@@ -954,7 +953,7 @@ Log: `Reindex progress: lastfile=… lastblock=…`. Tests: `src/test/reindex_te
 
 ### 13.3 Pirate index and DB options
 
-Compare **Pirate-specific** knobs here; ecosystem-wide index/txindex tables live in **`~/Work/ZK/ZKs/Comparison.md`**.
+Compare **Pirate-specific** knobs here; ecosystem-wide index/txindex tables live in zk-dir `Comparison.md` ###Configuration and indexes.
 
 | Option | Pirate | Zero today | Notes |
 |--------|--------|------------|-------|

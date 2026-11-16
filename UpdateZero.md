@@ -7,7 +7,7 @@
 
 **Include:** CON-* rules; Pirate catalog (**3.4**, **5**); TENT catalog (**3.5**); how to pull from those tables (**3.3a**); Linux binary compatibility (**3.6**); Blockbook (**4**); Proton (**6**); drafts (**7**); CSV (**8**); DOC-* audits; RPC test prescriptions. Pointers only to backlog IDs owned elsewhere.
 
-**Exclude:** **checklist / ordered backlog status** (**TODO.md** owns Active / Pending / Ordered next); zerod structure and deep task semantics (**ZeroStruct**); zeronode operator/dev detail (**ZeroNodes**, **ZeroNodeDev**); clone/ecosystem compare (**Comparison.md**); clone paths (**ZKRepos.md**); full org repo audit (**`~/Work/ZK/Repos/ZeroC.md`**); Zebra research (**ZebraZero**).
+**Exclude:** **checklist / ordered backlog status** (**TODO.md** owns Active / Pending / Ordered next); zerod structure and deep task semantics (**ZeroStruct**); zeronode operator/dev detail (**ZeroNodes**, **ZeroNodeDev**); Zebra research (**ZebraZero**).
 
 Developer documents: **this section**.
 
@@ -33,7 +33,7 @@ Public set (working): **README**, **BUILD_ZERO**, **TEST_ZERO**, **ZERO_COIN**, 
 | Tier | Who | Surfaces |
 |------|-----|----------|
 | **Public** | Node users, builders, contributors | README, BUILD_ZERO, TEST_ZERO, ZERO_COIN, TODO, CONTRIBUTING, man pages |
-| **Internal / project** | Maintainers | UpdateZero, ZeroStruct, ZeroNodes*, **`ZKs/Comparison.md`**, **`ZKs/ZKRepos.md`**, ... |
+| **Internal / project** | Maintainers | UpdateZero, ZeroStruct, ZeroNodes*, ... |
 | **Specialty ops** | At most a few people worldwide (besides the project lead) | **`~/Work/ZK/insight/`** |
 
 **Insight** is specialty. Public docs: short explorer pointer only. Full host conf / bitcore / nginx stay in **`~/Work/ZK/insight/`**. **Skip** Insight/bitcore PR / merge work on the Zero400 track.
@@ -65,13 +65,10 @@ Listed in **README** Documentation table. Public docs do **not** link to maintai
 | File                            | Purpose                                               | Include                                                                                                                                     | Exclude                                                                                                |
 | ------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | **UpdateZero.md**               | Decisions and execution order                         | This map; **3.3a** catalog use; **3.4** PIR; **3.5** TNT; **3.6** Linux compatibility; **4**--**8**                                          | Content owned by other rows                                                                            |
-| **ZeroStruct.md**               | **zerod** structures, indexes, caches, locking, algorithms; options by use case | Datadir, LevelDB keys, `-dbcache`, ConnectBlock / wallet paths, client matrices (**§11**), **INT-NN** (**§11.7**) | Status FSM / UI conditions (**StatusTransitions.md**); ecosystem compare (**Comparison.md**); Blockbook port (**4**); zeronode setup (**ZeroNodes**) |
+| **ZeroStruct.md**               | **zerod** structures, indexes, caches, locking, algorithms; options by use case | Datadir, LevelDB keys, `-dbcache`, ConnectBlock / wallet paths, client matrices (**§11**), **INT-NN** (**§11.7**) | Status FSM / UI conditions (**StatusTransitions.md**); Blockbook port (**4**); zeronode setup (**ZeroNodes**) |
 | **StatusTransitions.md**        | Node readiness status contract                        | Behavioral states, RPC codes, wallet conditions, UI presentation maps, diagrams                                  | Structures/algorithms (**ZeroStruct**); wrap checklist (**Wrap401.md** interim) |
-| **ZeroNodes.md**                | Run a **zeronode** (operator)                         | Collateral, conf, RPC, sporks, coinbase summary, P2P, **operator-visible reorg**                                                            | ZND / TNT-12 (**ZeroNodeDev** sections **4**--**5**); TNT catalog (**3.5**); family reorg (**Comparison** §14.5) |
+| **ZeroNodes.md**                | Run a **zeronode** (operator)                         | Collateral, conf, RPC, sporks, coinbase summary, P2P, **operator-visible reorg**                                                            | ZND / TNT-12 (**ZeroNodeDev** sections **4**--**5**); TNT catalog (**3.5**); family reorg (zk-dir `Comparison.md` ###Reorg bounds) |
 | **ZeroNodeDev.md**              | **Zeronode source**                                   | `CZeronodeWalletInterface`; remaining call sites; **ZND** path anchors; **TNT-12** phases                                                   | Operator workflow / operator reorg (**ZeroNodes**); TNT catalog (**3.5**); file map (**TENTZero**)     |
-| **~/Work/ZK/ZKs/Comparison.md** | Clone **source** diffs + ecosystem services           | PoW, wallet, P2P, toolchain; **section 12** indexers/explorers/notifications (absorbs former **ZKNodes.md**)                              | Org audit (**Repos/ZeroC**); local paths (**ZKRepos**); zerod how-to (**ZeroStruct**)                   |
-| **~/Work/ZK/ZKs/ZKRepos.md**    | **Local clone paths** under `ZKs/`                    | Path index, `git pull` loop, Zero400 working copies                                                                                         | Ecosystem compare, org audit, zerod flags                                                                |
-| **~/Work/ZK/Repos/ZeroC.md**    | **zerocurrencycoin** org GitHub audit                 | All org repos, mobile/light stack inventory, archive tiers, **`ZeroC.csv`**                                                                 | Local paths (**ZKRepos**); cross-fork indexer compare (**Comparison** section **12**)                   |
 | **ZebraZero.md**                | zebrad / YEC / CipherScan reference                   | Sidecar validation, Orchard lessons, YEC fork notes                                                                                         | zerod how-to (**ZeroStruct**)                                                                          |
 
 ### Zeronode documents (ZeroNode*)
@@ -110,7 +107,7 @@ Listed in **README** Documentation table. Public docs do **not** link to maintai
 | Maintainer -> maintainer | One-line pointer when another file **owns** the topic |
 
 
-**Redundancy:** One owner per table or procedure. TNT execution order only here (**3.5**). Reorg **product** decision only **3.5.1**. Reorg **operator** text only **ZeroNodes** section **6**. Reorg **family** table only **Comparison.md** section **14.5**. ZND paths only **ZeroNodeDev** section **4**. TNT-12 phases only **ZeroNodeDev** section **5**. File map only **`~/Work/ZK/ZeroPerf/TENTZero.md`**. Ecosystem/indexer compare only **Comparison.md** (section **12**). Clone paths only **ZKRepos.md**. Org repo audit only **`Repos/ZeroC.md`**. **zerod** structures/algorithms and per-client requirement matrices only **ZeroStruct.md** (sections **5**, **11**). Node readiness status FSM / conditions / UI maps only **StatusTransitions.md**. Blockbook port and Insight **execution status** only here (**section 4**); do not duplicate full `zero.conf` or RPC catalogs in **4.3** -- pointer only.
+**Redundancy:** One owner per table or procedure. TNT execution order only here (**3.5**). Reorg **product** decision only **3.5.1**. Reorg **operator** text only **ZeroNodes** section **6**. Reorg **family** table only zk-dir `Comparison.md` ###Reorg bounds. ZND paths only **ZeroNodeDev** section **4**. TNT-12 phases only **ZeroNodeDev** section **5**. File map only **`~/Work/ZK/ZeroPerf/TENTZero.md`**. Ecosystem/indexer compare only zk-dir `Comparison.md` ##Indexers and explorers. **zerod** structures/algorithms and per-client requirement matrices only **ZeroStruct.md** (sections **5**, **11**). Node readiness status FSM / conditions / UI maps only **StatusTransitions.md**. Blockbook port and Insight **execution status** only here (**section 4**); do not duplicate full `zero.conf` or RPC catalogs in **4.3** -- pointer only.
 
 **ID namespaces (do not mix):**
 
@@ -134,8 +131,8 @@ Listed in **README** Documentation table. Public docs do **not** link to maintai
 | **OPS-*** / **WAL-*** / **FR-*** (architecture: structures, indexes, algorithms) | **ZeroStruct.md** (esp. §4.3, §6.2, §13) -- problem/pro-con only, not task runbooks |
 | **WAL-STATUS-*** / node readiness conditions / UI status map | **StatusTransitions.md** |
 | **INT-*** | **ZeroStruct.md** section **11.7** |
-| **Clone wallet / P2P / shielding history** | **`ZKs/Comparison.md`** sections **3**, **4** |
-| **Indexer / explorer across coins** | **`ZKs/Comparison.md`** section **12** |
+| **Clone wallet / P2P / shielding history** | zk-dir `Comparison.md` ##Wallets, ##Peer networking, ###Shielded pools |
+| **Indexer / explorer across coins** | zk-dir `Comparison.md` ##Indexers and explorers |
 | **PIR / TNT execution** | **UpdateZero.md** **3.4** (Pirate) and **3.5** (TENT). How to pull: **3.3a**. Not a separate public TODO list. |
 
 ---
@@ -221,7 +218,7 @@ Default builds enable mining. `./configure --disable-mining` omits miner code; E
 
 **Current Zero actuals (versions to build against):** **BUILD_ZERO.md** §4.1 / `depends/packages/*.mk`.
 
-**Ecosystem peer comparisons:** **`~/Work/ZK/ZKs/Comparison.md`** (and related ZKs docs). Zero-specific decisions that are not "what we ship today" stay in this file (e.g. OpenSSL stay-on-1.1.1w until audited, Rust system-default). Do not maintain a parallel peer matrix here.
+**Ecosystem peer comparisons:** zk-dir `Comparison.md` ###Libraries. Zero-specific decisions that are not "what we ship today" stay in this file (e.g. OpenSSL stay-on-1.1.1w until audited, Rust system-default). Do not maintain a parallel peer matrix here.
 
 
 Verified from `depends/packages/*.mk` in each repo.
@@ -248,13 +245,13 @@ Pirate (**3.4**, **5**) and TENT (**3.5**) are separate lists. A row sitting in 
 
 **Repo:** `~/Work/ZK/ZKs/pirate` (`PirateNetwork/pirate`), Komodo assetchain C++ on zcashd lineage -- not a zeronode fork. Releases sampled: v5.5.0 (2022-06), v5.7.0 (2023-06), v5.8.x (2024-03), v5.9.x (2024-09). Recent tip work is mostly build/CI/Komodo merges; portable fixes are scattered single commits.
 
-**Where other Pirate research lives:** Wallet algorithms, RPC controls, hex validation, glossary -> `ZKs/Comparison.md` section **3**. P2P matrix and cross-chain timeline -> `Comparison.md` section **4** (**4.1**). Insight ops -> `~/Work/ZK/insight/README.md`. Orchard CVE posture -> `ZcashFixes.md` Appendix A.1. TENT -> **section 3.5**.
+**Where other Pirate research lives:** Wallet algorithms, RPC controls, hex validation -> zk-dir `Comparison.md` ##Wallets and ###Raw transactions. P2P matrix -> ##Peer networking; cross-chain timeline -> ###Bitcoin to zcashd to forks. Insight ops -> `~/Work/ZK/insight/README.md`. Orchard CVE posture -> `ZcashFixes.md` Appendix A.1. TENT -> **section 3.5**.
 
 **Cherry-pick rule:** Prefer Zcash upstream when the same fix exists there. Use Pirate as a diff anchor only when it already merged a feature onto a zcashd-shaped tree. Reject Komodo-only consensus (notary seasons, KIP coinbase, `-ac_`*). Wallet consolidation and dust tooling: **section 5** (under review, not rejected outright).
 
 #### 3.4.1 Provenance
 
-Cross-chain history, commit volume, feature dates, wallet RPC matrices, hex validation, and glossary: `ZKs/Comparison.md` section **3** (wallet) and section **4** (P2P; timeline **4.1**). This section keeps **PIR execution only** (table, order, patch shapes).
+Cross-chain history, commit volume, feature dates, wallet RPC matrices, hex validation, and glossary: zk-dir `Comparison.md` ##Wallets, ##Peer networking, and ###Bitcoin to zcashd to forks. This section keeps **PIR execution only** (table, order, patch shapes).
 
 **Cherry-pick implication.** Portable Pirate fixes for Zero are a small set (PIR-01--05 plus deferred P2P epic PIR-06--08). The 2022 P2P bundle is late Bitcoin Core, not Pirate research. Zcash parallel work was NU/consensus/Rust, not P2P -- port P2P from Core (or Zcash PR 6477 for addr rate limit), using Pirate only as a zcashd-shaped diff anchor.
 
@@ -262,17 +259,17 @@ Cross-chain history, commit volume, feature dates, wallet RPC matrices, hex vali
 | ------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------- |
 | PIR-01  | Security                | `d213d7884` (2026-01) `ENABLE_SYSTEM_COMMAND` gate on `runCommand`                                                                     | **Shipped** -- opt-in compile flag; default builds log skip, no **`::system`** (`alert.cpp`, `init.cpp`, `wallet.cpp`)                              | Spec **OPS-SHELL** -> **BUILD_ZERO.md** section **4.6.1**; automation **TST-09** | High           |
 | PIR-02  | Wallet / coin selection | Knapsack early exit `nTotalLower > 4*nTargetValue + CENT` (`79383e0a7`, jl777, 2017-10-18 Komodo interest calc)                        | Missing; scans all UTXOs                                                                                                                            | **Port** -- low-risk perf; optional `std::shuffle` as Pirate                                                        | Medium         |
-| PIR-03  | Wallet / RPC            | `1f707492f` (2024-03) witness rebuild lockout (`fBuilingWitnessCache`)                                                                 | `initWitnessesBuilt` never cleared on rebuild (**Comparison.md** **3.4**)                                                                           | **Port (adapted)** -- in-progress flag; block `z_sendmany` until complete                                           | Medium         |
+| PIR-03  | Wallet / RPC            | `1f707492f` (2024-03) witness rebuild lockout (`fBuilingWitnessCache`)                                                                 | `initWitnessesBuilt` never cleared on rebuild (zk-dir `Comparison.md` ###Shielded sends)                                                                           | **Port (adapted)** -- in-progress flag; block `z_sendmany` until complete                                           | Medium         |
 | PIR-04  | Policy / relay          | `6fb6a2e2b` (2024-05) `fAcceptDatacarrier` from `-datacarrier`; `IsStandard` rejects oversize or disabled OP_RETURN                    | Partial: `-datacarriersize` in `init.cpp`; size enforced in `Solver()` template match; no global `fAcceptDatacarrier`; Komodo AC size constants N/A | **Port (partial)** -- add `fAcceptDatacarrier` + `IsStandard` NULL_DATA check; keep Zero `MAX_OP_RETURN_RELAY = 80` | Low            |
 | PIR-05  | P2P / DoS               | `2bec27973` (2023-03) rate-limit incoming `addr` processing; commit message cites Bitcoin `0d64b8f709` and Zcash `7c739e2b2` (PR 6477) | Not present                                                                                                                                         | **Consider** -- port from `bitcoin-src` or Zcash PR; Pirate is ~2y late backport                                    | Medium         |
-| PIR-06  | P2P                     | BIP155 / addrv2 (`50699aba6`, `b5ae39c84`, 2022-05)                                                                                    | Not present                                                                                                                                         | **Defer** -- `Comparison.md` section **4**; port from `bitcoin-src`                                                 | Low (epic)     |
+| PIR-06  | P2P                     | BIP155 / addrv2 (`50699aba6`, `b5ae39c84`, 2022-05)                                                                                    | Not present                                                                                                                                         | **Defer** -- zk-dir `Comparison.md` ##Peer networking; port from `bitcoin-src`                                                 | Low (epic)     |
 | PIR-07  | P2P                     | ASMap (`de6779711`, 2020-10; `-asmap` in `init.cpp`)                                                                                   | Not present                                                                                                                                         | **Defer** -- same; needs `util/asmap.cpp`, addrman churn, seed tooling                                              | Low (epic)     |
 | PIR-08  | P2P                     | I2P/SAM (`c8127046b`, 2022-05; `-i2psam`, `-i2pacceptincoming`)                                                                        | Not present                                                                                                                                         | **Defer** -- optional operator feature; significant `net.cpp` / GUI surface                                         | Low            |
 | PIR-09  | Util                    | `8ef165bb9` (2025-05) `HasPrefix` `static_assert`                                                                                      | No `HasPrefix` in tree                                                                                                                              | **Skip** -- only if/when `util/string.h` is merged from Core                                                        | N/A            |
 | PIR-10  | RPC docs                | `e187da704` / PR #111 `z_getbalances` help text                                                                                        | Zero has no `z_getbalances` RPC                                                                                                                     | **Skip**                                                                                                            | N/A            |
 | PIR-11  | Index DB                | `1a9d6bed9` (2023-12) `GetZkProofHash` `SAPLING` -> `SPEND` enum typo                                                                  | No `GetZkProofHash` / Komodo proof DB                                                                                                               | **Skip**                                                                                                            | N/A            |
 | PIR-12  | Consensus index         | `5a82d1aab` (2023-11) Komodo `SPROUT_VALUE_VERSION` / `SAPLING_VALUE_VERSION` -> `80102`                                               | Zero uses Zcash constants `1001400` / `1010100` in `chain.h` (correct for this chain)                                                               | **Skip** -- Komodo-specific serialization bug                                                                       | N/A            |
-| PIR-13  | Consensus / PoW         | RT_CST_RST / Zawy adaptive PoW in `pirate/src/pow.cpp`                                                                                 | Zero: Zcash 17-block window, tighter caps (`Comparison.md` section **2**)                                                                           | **Reject** -- consensus change, not a bugfix port                                                                   | N/A            |
+| PIR-13  | Consensus / PoW         | RT_CST_RST / Zawy adaptive PoW in `pirate/src/pow.cpp`                                                                                 | Zero: Zcash 17-block window, tighter caps (zk-dir `Comparison.md` ###Difficulty adjustment)                                                                           | **Reject** -- consensus change, not a bugfix port                                                                   | N/A            |
 | PIR-14  | Komodo / ARRR           | KIP coinbase, notary hooks, `-ac_*` args                                                                                               | N/A                                                                                                                                                 | **Reject**                                                                                                          | N/A            |
 | PIR-14b | Wallet consolidation    | `consolidateaddress`, cleanup/dust modes, `z_getbalances`                                                                              | Partial: auto `-consolidation` only; no manual RPC                                                                                                  | **Review** -- **section 5**                                                                                         | Medium         |
 | PIR-15  | Wallet / RPC lockdown   | `02c8dff72`, `e55606130` (2024) lock metadata RPCs when encrypted+locked; `unlockforreporting=1`                                       | Standard zcashd lock behavior                                                                                                                       | **Review** -- product decision; not a correctness fix                                                               | Low            |
@@ -283,7 +280,7 @@ Cross-chain history, commit volume, feature dates, wallet RPC matrices, hex vali
 
 1. **PIR-01** -- **shipped**; spec **OPS-SHELL** in **BUILD_ZERO.md** section **4.6.1**; **TST-09** pending.
 2. **PIR-02** -- coin selection perf; run existing `wallet_tests` knapsack cases unchanged.
-3. **PIR-05** then **PIR-06--08** -- P2P epic; `bitcoin-src` or Zcash PR 6477 for addr rate-limit; tied to fixed-seed work (DOC-02) and `Comparison.md` gap list.
+3. **PIR-05** then **PIR-06--08** -- P2P epic; `bitcoin-src` or Zcash PR 6477 for addr rate-limit; tied to fixed-seed work (DOC-02) and the gaps in zk-dir `Comparison.md` ###Peer discovery.
 4. **PIR-03 leftover** -- product, not a remaining Pirate port. Remaining: **TST-08** GTest that `z_sendmany` returns **-33** while `fBuildingWitnessCache` is set.
 
 **PIR-01 patch shape (reference):**
@@ -304,7 +301,7 @@ Files: `src/alert.cpp`, `src/init.cpp`, `src/util.cpp`, `src/util.h`, `src/walle
 
 **Owner:** **BUILD_ZERO.md** section **4.6.1** (flags, opt-in rebuild, distributed-release policy, ZMQ alternatives). **Tests:** **TEST_ZERO.md** **TST-09**. Do not duplicate that spec here.
 
-**PIR-03 Zero-specific note:** `BuildWitnessCache` runs from `CWallet::ChainTip` each block (`wallet.cpp` ~623); `initWitnessesBuilt` is never cleared on rebuild. See `ZKs/Comparison.md` section **3.4** for lockout comparison; patch in table above.
+**PIR-03 Zero-specific note:** `BuildWitnessCache` runs from `CWallet::ChainTip` each block (`wallet.cpp` ~623); `initWitnessesBuilt` is never cleared on rebuild. See zk-dir `Comparison.md` ###Shielded sends for the lockout comparison; patch in table above.
 
 ### 3.5 TENT upstream cherry-pick candidates (2018--2021)
 
@@ -312,7 +309,7 @@ Files: `src/alert.cpp`, `src/init.cpp`, `src/util.cpp`, `src/util.h`, `src/walle
 
 **Repo:** `~/Work/ZK/ZKs/TENT` ([TENTOfficial/TENT](https://github.com/TENTOfficial/TENT)). Tip frozen **`bcb429b` (2021-11-13)**. Zero `src/zeronode/`* is a port of TENT `src/masternode*` (wire `mn*` -> `zn*`, treasury removed, `CZeronodeWalletInterface`). TENT is the **direct upstream** for zeronode behavior, not a living vendor.
 
-**Where other TENT research lives:** P2P masternode wire inventory -> `ZKs/Comparison.md` section **4**. File map -> **`~/Work/ZK/ZeroPerf/TENTZero.md`**. Wallet interface -> **`ZeroNodeDev.md`** sections **1**--**3**. Operator workflow and deep-reorg exit -> **`ZeroNodes.md`**. Family reorg table -> **`Comparison.md`** section **14.5**.
+**Where other TENT research lives:** P2P masternode wire inventory -> zk-dir `Comparison.md` ###TENT masternodes. File map -> **`~/Work/ZK/ZeroPerf/TENTZero.md`**. Wallet interface -> **`ZeroNodeDev.md`** sections **1**--**3**. Operator workflow and deep-reorg exit -> **`ZeroNodes.md`**. Family reorg table -> zk-dir `Comparison.md` ###Reorg bounds.
 
 **Cherry-pick rule:** Prefer fixes already landed on Zero's integration line (audit **C-07**, **C-11**, **C-14**, **C-21** in section **8** Completed). Use TENT only where Zero's zeronode fork **regressed** TENT behavior or never picked up a post-port TENT commit. Reject Snowgem/TENT tokenomics (treasury, upgrade-named consensus hooks, Atlantis/Wakanda/Knowhere schedules). Do not copy TENT `SliceHash`, live unbounded reorg follow, or obfuscation `ProcessMessage`.
 
@@ -360,7 +357,7 @@ Two constants serve different jobs and must not be conflated:
 | **`COINBASE_MATURITY`** | **720** blocks | Consensus: coinbase outputs are unspendable until 720 confirmations (`consensus.h`). |
 | **`MAX_REORG_LENGTH`** | **`100 - 1` = 99** | Node policy: do not **apply** a reorg/rewind deeper than 99. On breach: modal + **`StartShutdown()`** before `DisconnectTip`. Witness cache size is **`MAX_REORG_LENGTH + 1`** (`wallet.h`). |
 
-**Settled:** keep **99** and the current **exit** posture. Operator text: **`ZeroNodes.md`** section **6**. Family table: **`Comparison.md`** section **14.5**.
+**Settled:** keep **99** and the current **exit** posture. Operator text: **`ZeroNodes.md`** section **6**. Family table: zk-dir `Comparison.md` ###Reorg bounds.
 
 **TNT-03:** **Keep 99.** Do not set `MAX_REORG_LENGTH = COINBASE_MATURITY - 1` (719). That would require growing the shielded witness deque in lockstep. Not scheduled.
 
@@ -793,7 +790,7 @@ Recommendation: archive `ZeroNodes-UpdatesPending` repo; replace with updated in
 
 Recommendation: retire the wiki page (or add a deprecation banner). Replace with an up-to-date section in BUILD_ZERO covering: (1) build from source, (2) fetch-params, (3) create `zero.conf`, (4) launch `zerod`, (5) zeronode setup (collateral, `zeronode.conf`, `startalias`). Link from README.
 
-*E. GitHub org repo disposition* (47 repos, reviewed Apr 2026). **Full audit:** **`~/Work/ZK/Repos/ZeroC.md`**, **`ZeroC.csv`**. Summary only:
+*E. GitHub org repo disposition* (47 repos, reviewed Apr 2026). **Full audit:** zk-dir `ZeroC.md` and `ZeroC.csv`. Summary only:
 
 
 | Action               | Repos                                                                                                                             | Rationale                                                                |
@@ -1013,7 +1010,7 @@ Sapling header root script moved to **TST-SAPLING-ROOT** (`finalsaplingroot.py`,
 
 **DEF-06 -- SwiftTX removal.** **Not fitting.** Mainnet **`spork show`**: `SPORK_2_SWIFTTX` and `SPORK_3_SWIFTTX_BLOCK_FILTERING` are **1558907000** (2019-05-26) -- **active**. Budget superblocks remain off (`SPORK_13` / `SPORK_9` = 4070908800). Do not strip `swifttx.cpp` / `ix` / `txlvote` while those sporks are on. Revisit only after a signed spork turns them off (or an explicit NU). Local `if (pwalletMain)` in `ProcessConsensusVote` is still a small cleanup if the file stays.
 
-**DEF-07 -- Reorg bound.** **Settled: 99 + exit.** See **§3.5.1** and **`ZeroNodes.md`** section **6**. TNT-02/03 are not scheduled. Family: **`Comparison.md`** §14.5.
+**DEF-07 -- Reorg bound.** **Settled: 99 + exit.** See **§3.5.1** and **`ZeroNodes.md`** section **6**. TNT-02/03 are not scheduled. Family: zk-dir `Comparison.md` ###Reorg bounds.
 
 **DEF-08 -- macOS `MACOSX_DEPLOYMENT_TARGET` / libtool `-bind_at_load`.** **Postponed.** Manual **`make`** or **`make check-symbols`** on Darwin without **`MACOSX_DEPLOYMENT_TARGET`** can emit **`ld: warning: -bind_at_load is deprecated on macOS`**. GNU libtool (**`build-aux/ltmain.sh`**) adds **`-Wl,-bind_at_load`** for C++ executable links when **`${MACOSX_DEPLOYMENT_TARGET-10.0}`** matches **`10.[0123]`**; when the env var is unset, the default **`10.0`** incorrectly matches on modern macOS. **`./zcutil/build.sh`** already exports **`MACOSX_DEPLOYMENT_TARGET=15.0`** (same as **`depends/hosts/darwin.mk`** **`OSX_MIN_VERSION=15.0`** and **`-mmacosx-version-min=15.0`** on the compiler). **Workaround:** **`export MACOSX_DEPLOYMENT_TARGET=15.0`** before manual make. **Fix (deferred):** set and export **`MACOSX_DEPLOYMENT_TARGET`** from **`configure.ac`** / top-level **`Makefile.am`** on Darwin so all make invocations inherit it without operator env. Harmless for release; cosmetic linker warning only.
 
@@ -1071,7 +1068,7 @@ Kept for merge-conflict prevention: if an upstream merge re-introduces a pattern
 
 ## 4. Blockbook and explorer backends
 
-Daemon / indexer ecosystem compare: `~/Work/ZK/ZKs/Comparison.md` section **12**. Blockbook port detail stays in this section **4** only. **zerod** structure and use-case options: `ZeroStruct.md`.
+Daemon / indexer ecosystem compare: zk-dir `Comparison.md` ##Indexers and explorers. Blockbook port detail stays in this section **4** only. **zerod** structure and use-case options: `ZeroStruct.md`.
 
 ### 4.1 What Blockbook is
 
@@ -1129,7 +1126,7 @@ Upstream `configs/coins/` ships **100** coin configs including `zcash.json` / `z
 
 ### 4.4 Indexer approach pointer
 
-Cross-fork indexing strategies: **`~/Work/ZK/ZKs/Comparison.md`** section **12**. Zero emission tooling: `contrib/stats/*` (see **ZERO_COIN.md**).
+Cross-fork indexing strategies: zk-dir `Comparison.md` ###Indexing strategies. Zero emission tooling: `contrib/stats/*` (see **ZERO_COIN.md**).
 
 ---
 
@@ -1337,7 +1334,7 @@ Files: **`RPCs.csv`**, **`RPCs_extended.csv`**, **`Options.csv`**. Update base +
 | `getexperimentalfeatures` | n in Zero | No RPC; use `-experimentalfeatures` flag only |
 | `z_gettreestate`, `z_getsubtreesbyindex` | n | Zcash NU5+ RPCs |
 | `-insightexplorer` | Options | Bundled index flag in Zero (not separate `addressindex` option) |
-| Pirate index config | separate `addressindex=1` lines | Same RPCs; config style differs (**`Comparison.md`** section **12**) |
+| Pirate index config | separate `addressindex=1` lines | Same RPCs; config style differs (zk-dir `Comparison.md` ###Configuration and indexes) |
 
 ### 8.3 Intentional `zero_missing_sources` column
 

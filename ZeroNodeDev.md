@@ -6,7 +6,7 @@
 
 **Include:** `CZeronodeWalletInterface` / stub; library split; SwiftTX / `CReserveKey` leftovers; ZND-to-TNT crosswalk with source paths; test phases A-F (complexity, coverage, impact, sequence).
 
-**Exclude:** Operator workflow and operator-visible reorg (**`ZeroNodes.md`**); TNT execution order and reorg product decision (**`UpdateZero.md`** sections **3.5**, **3.5.1**); file map (**`~/Work/ZK/ZeroPerf/TENTZero.md`**); emission (**`ZERO_COIN.md`**); family reorg taxonomy (**`Comparison.md`** section **14.5**).
+**Exclude:** Operator workflow and operator-visible reorg (**`ZeroNodes.md`**); TNT execution order and reorg product decision (**`UpdateZero.md`** sections **3.5**, **3.5.1**); file map (**`~/Work/ZK/ZeroPerf/TENTZero.md`**); emission (**`ZERO_COIN.md`**); family reorg taxonomy (zk-dir `Comparison.md` ###Reorg bounds).
 
 **Operators:** **`ZeroNodes.md`**. Cite **ZND-NN** only in ZeroNode files. Cite **TNT-NN** for scheduling in **`UpdateZero.md`**.
 

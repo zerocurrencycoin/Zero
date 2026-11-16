@@ -188,7 +188,7 @@ Tracked as **OPS-AT-HEIGHT**. Candidates if ever scheduled (pick one; do not inv
 
 - Reindex resume / DB_FLAG: **ZeroStruct** §13.1–13.2  
 - Bootstrap generate/install: **ZeroStruct** §13.7  
-- Fork index defaults: **`~/Work/ZK/ZKs/Comparison.md`** §12.6  
+- Fork index defaults: zk-dir `Comparison.md` ###Configuration and indexes  
 - Insight ops: **`~/Work/ZK/insight/InsightBlock.md`**  
 - Tracking: **TODO.md** -- **OPS-AT-HEIGHT** (postponed)  
 - Shielded `-reindex` coverage (CleanIndex / `reindex_shielded`): **WitnessReindex.md** (**TST-WITNESS-REINDEX**, postponed)
