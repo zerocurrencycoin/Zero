@@ -1069,6 +1069,9 @@ bool AppInit2(boost::thread_group& threadGroup, CScheduler& scheduler)
     if (nFD - MIN_CORE_FILEDESCRIPTORS < nMaxConnections)
         nMaxConnections = nFD - MIN_CORE_FILEDESCRIPTORS;
 
+    if (mapArgs.count("-txindex"))
+        LogPrintf("txindex is always on; -txindex=%s is ignored\n", mapArgs["-txindex"]);
+
     // if using block pruning, then disable txindex
     // also disable the wallet (for now, until SPV support is implemented in wallet)
 //     if (GetArg("-prune", 0)) {
@@ -1962,6 +1965,10 @@ bool AppInit2(boost::thread_group& threadGroup, CScheduler& scheduler)
           LogPrintf("keeptxfornblock is less the MAX_REORG_LENGTH, Setting to %i\n", MAX_REORG_LENGTH + 1);
           fDeleteTransactionsAfterNBlocks = MAX_REORG_LENGTH + 1;
         }
+
+        LogPrintf("Transaction deletion: deletetx=%d keeptxfornblocks=%d keeptxnum=%d deleteinterval=%d deleteconflicttx=%d\n",
+                  fTxDeleteEnabled, fDeleteTransactionsAfterNBlocks, fKeepLastNTransactions,
+                  fDeleteInterval, fTxConflictDeleteEnabled);
 
         if (fFirstRun)
         {

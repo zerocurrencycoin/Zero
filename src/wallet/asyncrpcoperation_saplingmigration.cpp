@@ -140,6 +140,10 @@ bool AsyncRPCOperation_saplingmigration::main_impl() {
             uint256 inputAnchor;
             std::vector<boost::optional<SproutWitness>> vInputWitnesses;
             pwalletMain->GetSproutNoteWitnesses(vOutPoints, vInputWitnesses, inputAnchor);
+            // A note without a witness leaves its entry unset.
+            if (vInputWitnesses.empty() || !vInputWitnesses[0]) {
+                throw JSONRPCError(RPC_WALLET_ERROR, "Insufficient Sprout witnesses.");
+            }
             builder.AddSproutInput(sproutSk, sproutEntry.note, vInputWitnesses[0].get());
         }
         // The amount chosen *includes* the 0.0001 ZEC fee for this transaction, i.e.

@@ -50,7 +50,7 @@ Tasks for v4.1.0, in order; procedures in BUILD_ZERO "Release". The Linux, macOS
 
 ### Node operation
 
-- **Reindex safeguards** -- Refuse a `reindex=` line in `zero.conf` and an unforced index-setting mismatch unless `-reindexforce`; skip the wallet replay below a height.
+- **Reindex safeguards** -- Refuse a `reindex=` line in `zero.conf`; skip the wallet replay below a height.
 - **Conf checks** -- Check that every key in `contrib/zero.conf` and `contrib/conf-templates/` is a parsed option with the default `zerod -help` and `-help-debug` show; add a default column to `doc/Options.csv`; run the check in `contrib/run-tests.sh` and `zcutil/check-release.sh`. `contrib/tools/inventory-check.py` counts commented-out `GetArg` calls and so missed `prune` and `txindex`: parse live code only.
 - **Lab setup** -- Share one datadir and configuration setup across the `ops-validate.sh` labs, the templates, the RPC test cache, and height-bounded labs; exercise each template; replace the two Zerowallet steps of TEST_ZERO "Operational checks" with one run that copies the wallet in and syncs a datadir copy on lab ports.
 - **Chain diagnostics** -- Port the tools in Full description "Chain diagnostics"; postponed.

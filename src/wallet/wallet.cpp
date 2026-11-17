@@ -2589,8 +2589,12 @@ void CWallet::GetSproutNoteWitnesses(std::vector<JSOutPoint> notes,
             witnesses[i] = mapWallet[note.hash].mapSproutNoteData[note].witnesses.front();
             if (!rt) {
                 rt = witnesses[i]->root();
-            } else {
-                assert(*rt == witnesses[i]->root());
+            } else if (*rt != witnesses[i]->root()) {
+                // Witnesses at different heights (a rebuild in progress): leave this one unset,
+                // and the caller reports the missing witness.
+                LogPrintf("GetSproutNoteWitnesses: witness root of note %s differs from the first note's; left unset\n",
+                          note.hash.ToString());
+                witnesses[i] = boost::none;
             }
         }
         i++;
@@ -2616,8 +2620,12 @@ void CWallet::GetSaplingNoteWitnesses(std::vector<SaplingOutPoint> notes,
             witnesses[i] = mapWallet[note.hash].mapSaplingNoteData[note].witnesses.front();
             if (!rt) {
                 rt = witnesses[i]->root();
-            } else {
-                assert(*rt == witnesses[i]->root());
+            } else if (*rt != witnesses[i]->root()) {
+                // Witnesses at different heights (a rebuild in progress): leave this one unset,
+                // and the caller reports the missing witness.
+                LogPrintf("GetSaplingNoteWitnesses: witness root of note %s differs from the first note's; left unset\n",
+                          note.hash.ToString());
+                witnesses[i] = boost::none;
             }
         }
         i++;
@@ -3505,7 +3513,7 @@ void CWallet::DeleteTransactions(std::vector<uint256> &removeTxs) {
             walletdb.EraseTx(removeTxs[i]);
             LogPrint("deletetx","Delete Tx - Deleting tx %s, %i.\n", removeTxs[i].ToString(),i);
         } else {
-            LogPrint("deletetx","Delete Tx - Deleting tx %failed.\n", removeTxs[i].ToString());
+            LogPrint("deletetx","Delete Tx - Deleting tx %s failed.\n", removeTxs[i].ToString());
             return;
         }
     }
