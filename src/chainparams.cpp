@@ -466,7 +466,9 @@ public:
         //Start Zeronode
         nZeronodeCountDrift = 0;
         strSporkKey = "045da9271f5d9df405d9e83c7c7e62e9c831cc85c51ffaa6b515c4f9c845dec4bf256460003f26ba9d394a17cb57e6759fe231eca75b801c20bccd19cbe4b7942d";
-        strZeronodeDummyAddress = "s1eQnJdoWDhKhxDrX8ev3aFjb1J6ZwXCxUT";
+        // Regtest shares testnet's address prefixes; the value only has to decode, for the
+        // collateral probe of CheckInputsAndAdd.
+        strZeronodeDummyAddress = "tmWuQ8Yh3pHDa8MingmN8ECPRBxo2n8uZRs";
         nBudget_Fee_Confirmations = 6; // Number of confirmations for the finalization fee
         //End Zeronode
 

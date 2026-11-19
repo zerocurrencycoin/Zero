@@ -725,6 +725,26 @@ COINBASE_MATURITY = 720
 # Tip of the shared regtest cache: COINBASE_MATURITY + 5, so node 0 has mature coinbases.
 CACHE_TIP = COINBASE_MATURITY + 5
 
+# Zeronode collateral on regtest. The default halving (150 blocks) caps emission near
+# 3,000 ZER; nodes started with -regtesthalving=ZN_REGTEST_HALVING mint 10 ZER per block
+# for 2,000 blocks, so a real 10,000 ZER collateral fits (about 14 s to build).
+ZN_REGTEST_HALVING = 2000
+ZN_COLLATERAL = Decimal(10000)
+ZN_MIN_CONFIRMATIONS = 15
+
+def make_zeronode_collateral(node, nodes):
+    """Mine until node's mature coinbases exceed the collateral, send exactly 10,000 ZER to a
+    new address of node, and confirm it ZN_MIN_CONFIRMATIONS times. Every node must run with
+    -regtesthalving=ZN_REGTEST_HALVING. Returns (txid, vout, address)."""
+    # 1,016 mature coinbases at 10 ZER (9.99 inside the fee window) pay more than 10,000.
+    mine_to_height(node, nodes, COINBASE_MATURITY + 1016)
+    address = node.getnewaddress()
+    txid = node.sendtoaddress(address, ZN_COLLATERAL)
+    mine_to_height(node, nodes, node.getblockcount() + ZN_MIN_CONFIRMATIONS)
+    tx = node.getrawtransaction(txid, 1)
+    vout = [o['n'] for o in tx['vout'] if Decimal(o['value']) == ZN_COLLATERAL][0]
+    return txid, vout, address
+
 def mature_height(spendable_coinbases=1):
     """Minimum chain tip so coinbase at height spendable_coinbases is mature."""
     return COINBASE_MATURITY + spendable_coinbases

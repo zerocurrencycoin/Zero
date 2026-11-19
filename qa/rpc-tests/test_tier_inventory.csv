@@ -97,4 +97,5 @@ Efail,fail,invalidblockrequest.py
 Efail,fail,p2p-acceptblock.py
 Efail,fail,forknotify.py
 L,large,zkey_import_export.py
+L,large,zeronode_lifecycle.py
 L,large,wallet_protectcoinbase.py

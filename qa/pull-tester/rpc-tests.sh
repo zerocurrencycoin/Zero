@@ -188,6 +188,7 @@ testScriptsTierBPass=(
 testScriptsLarge=(
     'zkey_import_export.py'
     'wallet_protectcoinbase.py'
+    'zeronode_lifecycle.py'
 )
 
 # Tier B fail: diagnostic only (-Bfail). Debug: needs porting work (maturity, comptool,

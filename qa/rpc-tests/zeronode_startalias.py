@@ -6,10 +6,9 @@
 """
 Two-node znsync and startalias.
 
-A successful startalias needs an exact 10000 ZER collateral UTXO. With halvings every
-150 blocks, total regtest miner emission is about 3000 ZER, too little to form that UTXO
-without a premine or a regtest-only collateral amount. This test covers the reachable
-path: znsync to 999, zeronode.conf load, and startalias without a valid vin.
+This test covers startalias without a valid vin: znsync to 999, zeronode.conf load, and
+the refusal. A successful startalias with a real 10,000 ZER collateral, built under
+-regtesthalving, is zeronode_lifecycle.py.
 
 Port rule: on mainnet a zeronode must use the mainnet default P2P port; on other networks
 that port is refused. Two regtest checks reach it without collateral: zerod refuses a
