@@ -92,5 +92,22 @@ class HTTPBasicsTest (BitcoinTestFramework):
         assert_equal(b'"error":null' in out1, True)
         assert_equal(conn.sock!=None, True) # connection must be closed because bitcoind should use keep-alive by default
 
+        # Request line plus headers are limited to 8,192 bytes (MAX_HEADERS_SIZE, as zcashd and
+        # Bitcoin Core): a 10,000-byte path is refused with HTTP 400, as in Bitcoin Core's interface_http.py.
+        conn = httplib.HTTPConnection(urlNode2.hostname, urlNode2.port)
+        conn.connect()
+        conn.request('GET', '/' + ('x' * 10000), '', headers)
+        out1 = conn.getresponse()
+        assert_equal(out1.status, httplib.BAD_REQUEST)
+
+        # Headers well under the limit are served.
+        conn = httplib.HTTPConnection(urlNode2.hostname, urlNode2.port)
+        conn.connect()
+        long_headers = dict(headers)
+        long_headers["X-Padding"] = "y" * 6000
+        conn.request('POST', '/', '{"method": "getbestblockhash"}', long_headers)
+        out1 = conn.getresponse().read()
+        assert_equal(b'"error":null' in out1, True)
+
 if __name__ == '__main__':
     HTTPBasicsTest().main()

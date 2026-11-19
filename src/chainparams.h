@@ -176,4 +176,10 @@ void UpdateNetworkUpgradeParameters(Consensus::UpgradeIndex idx, int nActivation
 
 void UpdateRegtestPow(int64_t nPowMaxAdjustDown, int64_t nPowMaxAdjustUp, uint256 powLimit);
 
+/**
+ * Set the regtest pre-Blossom subsidy halving interval (post-Blossom follows by the
+ * spacing ratio). Regtest only; every start of a datadir must use the same value.
+ */
+void UpdateRegtestHalving(int nInterval);
+
 #endif // BITCOIN_CHAINPARAMS_H

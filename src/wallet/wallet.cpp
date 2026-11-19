@@ -3485,13 +3485,20 @@ void CWallet::UpdateWalletTransactionOrder(std::map<std::pair<int,int>, CWalletT
   for (map<const uint256, CWalletTx*>::iterator it = mapUpdatedTxs.begin(); it != mapUpdatedTxs.end(); ++it) {
     CWalletTx* pwtx = it->second;
     LogPrint("deletetx","Reorder Tx - Updating Positon to %i for Tx %s\n ", pwtx->nOrderPos, pwtx->GetHash().ToString());
-    pwtx->WriteToDisk(&walletdb);
+    // A failed write leaves the old position in the wallet file; the order seen after a
+    // restart then differs from the order in memory.
+    if (!pwtx->WriteToDisk(&walletdb)) {
+        LogPrintf("Reorder Tx - ERROR: writing order position %i for %s to the wallet file failed\n",
+                  pwtx->nOrderPos, pwtx->GetHash().ToString());
+    }
     mapWallet[pwtx->GetHash()].nOrderPos = pwtx->nOrderPos;
   }
 
   //Update Next Wallet Tx Positon
   nOrderPosNext = previousPosition++;
-  CWalletDB(strWalletFile).WriteOrderPosNext(nOrderPosNext);
+  if (!CWalletDB(strWalletFile).WriteOrderPosNext(nOrderPosNext)) {
+    LogPrintf("Reorder Tx - ERROR: writing the next order position %i to the wallet file failed\n", nOrderPosNext);
+  }
   LogPrint("deletetx","Reorder Tx - Total Transactions Reordered %i, Next Position %i\n ", mapUpdatedTxs.size(), nOrderPosNext);
 
   RebuildWtxOrdered();
@@ -3770,13 +3777,20 @@ int CWallet::ScanForWalletTransactions(CBlockIndex* pindexStart, bool fUpdate, b
 
             SproutMerkleTree sproutTree;
             SaplingMerkleTree saplingTree;
-            // This should never fail: we should always be able to get the tree
-            // state on the path to the tip of our chain
-            assert(pcoinsTip->GetSproutAnchorAt(pindex->hashSproutAnchor, sproutTree));
-            if (pindex->pprev) {
-                if (Params().GetConsensus().NetworkUpgradeActive(pindex->pprev->nHeight,  Consensus::UPGRADE_SAPLING)) {
-                    assert(pcoinsTip->GetSaplingAnchorAt(pindex->pprev->hashFinalSaplingRoot, saplingTree));
-                }
+            // The tree states on the path to the tip are in the chain state unless it is
+            // damaged; report that instead of aborting the node.
+            bool fSproutAnchor = pcoinsTip->GetSproutAnchorAt(pindex->hashSproutAnchor, sproutTree);
+            bool fSaplingAnchor = true;
+            if (pindex->pprev &&
+                Params().GetConsensus().NetworkUpgradeActive(pindex->pprev->nHeight, Consensus::UPGRADE_SAPLING)) {
+                fSaplingAnchor = pcoinsTip->GetSaplingAnchorAt(pindex->pprev->hashFinalSaplingRoot, saplingTree);
+            }
+            if (!fSproutAnchor || !fSaplingAnchor) {
+                ShowProgress(_("Rescanning..."), 100);
+                throw std::runtime_error(strprintf(
+                    "CWallet::ScanForWalletTransactions(): the chain state has no %s anchor for block %s at height %d; "
+                    "it is damaged. Restart with -reindex.",
+                    fSproutAnchor ? "Sapling" : "Sprout", pindex->GetBlockHash().GetHex(), pindex->nHeight));
             }
 
             // Build inital witness caches
@@ -5944,7 +5958,7 @@ bool CMerkleTx::AcceptToMemoryPool(bool fLimitFree, bool fRejectAbsurdFee)
 
 int CMerkleTx::GetTransactionLockSignatures() const
 {
-    if (fLargeWorkForkFound || fLargeWorkInvalidChainFound) return -2;
+    if (fLargeWorkInvalidChainFound) return -2;
     if (!IsSporkActive(SPORK_2_SWIFTTX)) return -3;
     if (!fEnableSwiftTX) return -1;
 

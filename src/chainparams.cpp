@@ -545,6 +545,12 @@ public:
         consensus.powLimit = powLimit;
     }
 
+    void UpdateRegtestHalving(int nInterval)
+    {
+        consensus.nPreBlossomSubsidyHalvingInterval = nInterval;
+        consensus.nPostBlossomSubsidyHalvingInterval = nInterval * Consensus::BLOSSOM_POW_TARGET_SPACING_RATIO;
+    }
+
     void SetRegTestZIP209Enabled() {
         fZIP209Enabled = true;
     }
@@ -652,4 +658,8 @@ void UpdateNetworkUpgradeParameters(Consensus::UpgradeIndex idx, int nActivation
 
 void UpdateRegtestPow(int64_t nPowMaxAdjustDown, int64_t nPowMaxAdjustUp, uint256 powLimit) {
     regTestParams.UpdateRegtestPow(nPowMaxAdjustDown, nPowMaxAdjustUp, powLimit);
+}
+
+void UpdateRegtestHalving(int nInterval) {
+    regTestParams.UpdateRegtestHalving(nInterval);
 }

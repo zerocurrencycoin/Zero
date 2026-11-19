@@ -698,6 +698,16 @@ bool TryCreateDirectory(const boost::filesystem::path& p)
     return false;
 }
 
+void ZeroAssertionFailed(const char* expr, const char* file, int line, const char* func)
+{
+    LogPrintf("Assertion failed: %s at %s:%d (%s)\n", expr, file, line, func);
+    fprintf(stderr, "Assertion failed: %s at %s:%d (%s)\n", expr, file, line, func);
+    fflush(stderr);
+    if (fileout)
+        FileCommit(fileout);
+    abort();
+}
+
 void FileCommit(FILE *fileout)
 {
     fflush(fileout); // harmless if redundantly called

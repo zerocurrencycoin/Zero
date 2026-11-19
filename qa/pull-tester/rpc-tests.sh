@@ -169,6 +169,8 @@ testScriptsTierBPass=(
     'wallet_nullifiers.py'
     'zmq_test.py'
     'wallet_archive.py'
+    'history_import.py'
+    'regtest_halving.py'
     'txindex.py'
     'rawtransactions.py'
     'fundrawtransaction.py'
@@ -229,6 +231,8 @@ testScriptsExtPass=(
     'getblocktemplate_longpoll.py'
     'rpc_workqueue_full.py'
     'getalldata_scenario.py'
+    'hardforkdetection.py'
+    'zerocli_errors.py'
 )
 
 testScriptsExtFail=(
@@ -238,7 +242,6 @@ testScriptsExtFail=(
     'invalidblockrequest.py'
     'p2p-acceptblock.py'
     'forknotify.py'
-    'hardforkdetection.py'
 )
 
 # Invocation tiers:

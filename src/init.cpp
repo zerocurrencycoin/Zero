@@ -494,6 +494,7 @@ std::string HelpMessage(HelpMessageMode mode)
         strUsage += HelpMessageOpt("-fuzzmessagestest=<n>", "Randomly fuzz 1 of every <n> network messages");
         strUsage += HelpMessageOpt("-flushwallet", strprintf("Run a thread to flush wallet periodically (default: %u)", 1));
         strUsage += HelpMessageOpt("-stopafterblockimport", strprintf("Stop running after importing blocks from disk (default: %u)", 0));
+        strUsage += HelpMessageOpt("-regtesthalving=<n>", strprintf("Subsidy halving interval in blocks; the development fee window ends at 10 intervals; every start of a datadir must use the same value (regtest-only, default: %u)", Consensus::PRE_BLOSSOM_REGTEST_HALVING_INTERVAL));
         strUsage += HelpMessageOpt("-nuparams=hexBranchId:activationHeight", "Use given activation height for specified network upgrade (regtest-only)");
     }
     string debugCategories = "addrman, bench, coindb, db, deletetx, estimatefee, http, libevent, lock, mempool, net, partitioncheck, pow, proxy, prune, "
@@ -1306,6 +1307,19 @@ bool AppInit2(boost::thread_group& threadGroup, CScheduler& scheduler)
                 return InitError(strprintf("Invalid network upgrade (%s)", vDeploymentParams[0]));
             }
         }
+    }
+
+    if (mapArgs.count("-regtesthalving")) {
+        // Lets regtest mint more than about 3,000 ZER, for tests that need a 10,000 ZER collateral.
+        if (Params().NetworkIDString() != "regtest") {
+            return InitError("The halving interval may only be overridden on regtest.");
+        }
+        int64_t nInterval = GetArg("-regtesthalving", Consensus::PRE_BLOSSOM_REGTEST_HALVING_INTERVAL);
+        if (nInterval < 1 || nInterval > 100000000) {
+            return InitError(strprintf("Invalid -regtesthalving (%d): use 1 to 100000000", nInterval));
+        }
+        UpdateRegtestHalving(nInterval);
+        LogPrintf("Regtest subsidy halving interval set to %d blocks\n", nInterval);
     }
 
     // ********************************************************* Step 4: application initialization: dir lock, daemonize, pidfile, debug log

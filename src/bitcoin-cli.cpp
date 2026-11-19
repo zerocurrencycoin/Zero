@@ -207,8 +207,10 @@ UniValue CallRPC(const std::string& strMethod, const UniValue& params)
 
     // Get credentials
     std::string strRPCUserColonPass;
+    std::string strCredentialSource;
     if (mapArgs["-rpcpassword"] == "") {
         // Try fall back to cookie-based authentication if no password is provided
+        strCredentialSource = "the cookie file " + GetAuthCookieFile().string();
         if (!GetAuthCookie(&strRPCUserColonPass)) {
             throw std::runtime_error(strprintf(
                 _("Could not locate RPC credentials. No authentication cookie could be found,\n"
@@ -218,6 +220,7 @@ UniValue CallRPC(const std::string& strMethod, const UniValue& params)
         }
     } else {
         strRPCUserColonPass = mapArgs["-rpcuser"] + ":" + mapArgs["-rpcpassword"];
+        strCredentialSource = "rpcuser and rpcpassword from the command line or " + GetConfigFile().string();
     }
 
     struct evkeyvalq* output_headers = evhttp_request_get_output_headers(req.get());
@@ -243,9 +246,16 @@ UniValue CallRPC(const std::string& strMethod, const UniValue& params)
     if (response.status == 0)
         throw CConnectionFailed(strprintf("couldn't connect to server: %s (code %d)\n(make sure server is running and you are connecting to the correct RPC port)", http_errorstring(response.error), response.error));
     else if (response.status == HTTP_UNAUTHORIZED)
-        throw std::runtime_error("incorrect rpcuser or rpcpassword (authorization failed)");
-    else if (response.status >= 400 && response.status != HTTP_BAD_REQUEST && response.status != HTTP_NOT_FOUND && response.status != HTTP_INTERNAL_SERVER_ERROR)
-        throw std::runtime_error(strprintf("server returned HTTP error %d", response.status));
+        throw std::runtime_error(strprintf("incorrect rpcuser or rpcpassword (authorization failed); credentials used: %s", strCredentialSource));
+    else if (response.status >= 400 && response.status != HTTP_BAD_REQUEST && response.status != HTTP_NOT_FOUND && response.status != HTTP_INTERNAL_SERVER_ERROR) {
+        // Show the start of a non-JSON body, such as "Work queue depth exceeded" with HTTP 503.
+        std::string strBody = response.body.substr(0, 200);
+        for (char& c : strBody)
+            if (c == '\n' || c == '\r' || (unsigned char)c < 0x20) c = ' ';
+        throw std::runtime_error(strBody.empty() ?
+            strprintf("server returned HTTP error %d", response.status) :
+            strprintf("server returned HTTP error %d: %s", response.status, strBody));
+    }
     else if (response.body.empty())
         throw std::runtime_error("no response from server");
 

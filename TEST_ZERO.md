@@ -91,7 +91,7 @@ Blockers from single serial runs on macOS.
 | Python-solved blocks | `bip65-cltv-p2p`, `bipdersig-p2p`, `invalidblockrequest`, `p2p-acceptblock` | Blocks fail `CheckEquihashSolution` and `CheckProofOfWork`: personalization, section "Writing tests for Zero" |
 | GBT proposals | `getblocktemplate_proposals` | `template_to_bytes` builds a block rejected as "Block decode failed" |
 | Fee estimate | `smartfees` | Pays to Bitcoin P2SH addresses, rejected as "Invalid Zero address" |
-| Fork warnings | `hardforkdetection`, `forknotify` | `-blockversion=2` is below the minimum 4; no warning for up-version blocks |
+| Fork warnings | `forknotify` | No warning for up-version blocks exists in Zero or zcashd |
 | Obsolete | `pruning` | Needs `-prune`, which Zero lacks; upstream reference |
 | Retired Sprout | `prioritisetransaction`, `wallet_treestate`, `wallet_overwintertx`, `mergetoaddress_sprout`, `sprout_sapling_migration`, `turnstile`, `zcjoinsplit`, `zcjoinsplitdoublespend` | Sprout-era or manual testnet; `zcjoinsplit*` need `-DENABLE_ZCRAW_RPC` |
 | GTest | `WalletTests.CachedWitnessesCleanIndex` | Needs a reindex-style `pcoinsTip` and blocks on disk; run with `--fail` |

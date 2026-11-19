@@ -179,8 +179,11 @@ extern bool fIsBareMultisigStd;
 extern bool fCheckBlockIndex;
 extern bool fCheckpointsEnabled;
 
-extern bool fLargeWorkForkFound;
 extern bool fLargeWorkInvalidChainFound;
+
+/** Request shutdown after a fatal error; the process then exits with status 1. Returns false if one was already requested. */
+bool StartFatalShutdown();
+bool FatalShutdownRequested();
 
 // TODO: remove this flag by structuring our code such that
 // it is unneeded for testing

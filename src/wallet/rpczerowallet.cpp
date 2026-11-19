@@ -19,6 +19,16 @@ using namespace libzcash;
 
 bool EnsureWalletIsAvailable(bool avoidException);
 
+// While blocks are imported (-reindex, -loadblock, bootstrap.dat) the block index, the
+// transaction index, and the active chain are incomplete, so history and balances would be
+// wrong: archived transactions would read as not found, confirmations as zero. Refuse with
+// the warmup code, which clients treat as a soft refusal, until the import finishes.
+static void EnsureHistoryAvailable()
+{
+    if (fImporting || fReindex)
+        throw JSONRPCError(RPC_IN_WARMUP, "Importing blocks: wallet history is incomplete until the import finishes");
+}
+
 // getalldata sort-key collisions (archive vs wallet); read by tests.
 static std::atomic<uint64_t> nGetAllDataSortKeyCollisions{0};
 
@@ -569,13 +579,16 @@ void getRpcArcTx(uint256 &txid, RpcArcTransaction &arcTx, vector<uint256> &ivks,
             arcTx.category = "standard";
         }
 
+        // The block may be known but not on the active chain (a stale branch, or a block
+        // not yet connected); then there is no position to read.
         CBlockIndex* pblockindex = chainActive[LookupBlockIndex(hashBlock)->nHeight];
         CBlock block;
-        ReadBlockFromDisk(block, pblockindex, Params().GetConsensus());
-
-        for (int i = 0; i < block.vtx.size(); i++) {
-            if (txid == block.vtx[i].GetHash()) {
-                arcTx.blockIndex = i;
+        if (pblockindex && pblockindex->GetBlockHash() == hashBlock &&
+            ReadBlockFromDisk(block, pblockindex, Params().GetConsensus())) {
+            for (int i = 0; i < block.vtx.size(); i++) {
+                if (txid == block.vtx[i].GetHash()) {
+                    arcTx.blockIndex = i;
+                }
             }
         }
 
@@ -963,6 +976,8 @@ UniValue zs_listtransactions(const UniValue& params, bool fHelp)
         + HelpExampleRpc("zs_listtransactions", "1 1 30 200")
     );
 
+    EnsureHistoryAvailable();
+
     LOCK2(cs_main, pwalletMain->cs_wallet);
 
     UniValue ret(UniValue::VARR);
@@ -1208,6 +1223,8 @@ UniValue zs_gettransaction(const UniValue& params, bool fHelp)
         + HelpExampleRpc("zs_gettransaction", "\"1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d\"")
     );
 
+    EnsureHistoryAvailable();
+
     LOCK2(cs_main, pwalletMain->cs_wallet);
 
     uint256 hash;
@@ -1317,6 +1334,8 @@ UniValue zs_listspentbyaddress(const UniValue& params, bool fHelp) {
         + HelpExampleCli("zs_listspentbyaddress", "t1KzZ5n2TPEGYXTZ3WYGL1AYEumEQaRoHaL")
         + HelpExampleRpc("zs_listspentbyaddress", "t1KzZ5n2TPEGYXTZ3WYGL1AYEumEQaRoHaL")
     );
+
+    EnsureHistoryAvailable();
 
     LOCK2(cs_main, pwalletMain->cs_wallet);
 
@@ -1596,6 +1615,8 @@ UniValue zs_listreceivedbyaddress(const UniValue& params, bool fHelp) {
         + HelpExampleRpc("zs_listreceivedbyaddress", "t1KzZ5n2TPEGYXTZ3WYGL1AYEumEQaRoHaL")
     );
 
+    EnsureHistoryAvailable();
+
     LOCK2(cs_main, pwalletMain->cs_wallet);
 
     UniValue ret(UniValue::VARR);
@@ -1870,6 +1891,8 @@ UniValue zs_listsentbyaddress(const UniValue& params, bool fHelp) {
         + HelpExampleRpc("zs_listsentbyaddress", "t1KzZ5n2TPEGYXTZ3WYGL1AYEumEQaRoHaL")
     );
 
+    EnsureHistoryAvailable();
+
     LOCK2(cs_main, pwalletMain->cs_wallet);
 
     UniValue ret(UniValue::VARR);
@@ -2126,6 +2149,8 @@ UniValue getalldata(const UniValue& params, bool fHelp)
     if (params.size() == 4) {
         fIncludeWatchonly = params[3].get_bool();
     }
+
+    EnsureHistoryAvailable();
 
     // Wallet state before the call; read before the gate lock to keep the lock order
     // cs_main, cs_wallet, then cs_getalldata_gate.

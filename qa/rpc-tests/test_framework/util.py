@@ -50,9 +50,10 @@ REGTEST_DEV_FEE_START = 1000
 REGTEST_DEV_FEE_STOP = 1500
 REGTEST_HALVING = 150
 
-def block_subsidy(height):
-    """Full block subsidy at height (miner + development fee), Decimal ZER. Matches GetBlockSubsidy."""
-    halvings = height // REGTEST_HALVING
+def block_subsidy(height, halving=REGTEST_HALVING):
+    """Full block subsidy at height (miner + development fee), Decimal ZER. Matches GetBlockSubsidy.
+    halving: the node's -regtesthalving interval."""
+    halvings = height // halving
     if halvings >= 64:
         return Decimal(0)
     # Integer zat path: 108*COIN/10 then >> halvings
@@ -60,16 +61,17 @@ def block_subsidy(height):
     base_zat = (108 * coin // 10) if height >= REGTEST_DEV_FEE_START else (10 * coin)
     return Decimal(base_zat >> halvings) / Decimal(coin)
 
-def dev_fee_share(height):
-    """Development fee at height (0 outside the window), Decimal ZER. Matches GetFoundersRewardAmount."""
-    if height < REGTEST_DEV_FEE_START or height >= REGTEST_DEV_FEE_STOP:
+def dev_fee_share(height, halving=REGTEST_HALVING):
+    """Development fee at height (0 outside the window), Decimal ZER. Matches GetFoundersRewardAmount.
+    The window ends at ten halving intervals (GetLastFoundersRewardBlockHeight(0) + 1)."""
+    if height < REGTEST_DEV_FEE_START or height >= 10 * halving:
         return Decimal(0)
-    subsidy_zat = int(block_subsidy(height) * 100000000)
+    subsidy_zat = int(block_subsidy(height, halving) * 100000000)
     return Decimal(subsidy_zat * 75 // 1000) / Decimal(100000000)
 
-def miner_share(height):
+def miner_share(height, halving=REGTEST_HALVING):
     """Miner coinbase amount at height (full subsidy minus the development fee)."""
-    return block_subsidy(height) - dev_fee_share(height)
+    return block_subsidy(height, halving) - dev_fee_share(height, halving)
 
 # Zero regtest: 10 / 10.8 ZER base, halving every 150 blocks (Consensus::Halving = h/150)
 def subsidy_total(n_blocks):

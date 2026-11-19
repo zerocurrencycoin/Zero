@@ -139,6 +139,22 @@ CScript COINBASE_FLAGS;
 
 const string strMessageMagic = "Zero Signed Message:\n";
 
+// Set by AbortNode. The shutdown that follows is orderly, so without this the process
+// would exit 0 and a supervisor could not tell it from a requested stop.
+static std::atomic<bool> fFatalShutdown(false);
+
+bool StartFatalShutdown()
+{
+    const bool fFirst = !fFatalShutdown.exchange(true);
+    StartShutdown();
+    return fFirst;
+}
+
+bool FatalShutdownRequested()
+{
+    return fFatalShutdown;
+}
+
 // Internal stuff
 namespace {
 
@@ -147,10 +163,13 @@ namespace {
     {
         strMiscWarning = strMessage;
         LogPrintf("*** %s\n", strMessage);
+        if (!StartFatalShutdown()) {
+            // Already stopping on an earlier fatal error; logged above, no second message box.
+            return false;
+        }
         uiInterface.ThreadSafeMessageBox(
             userMessage.empty() ? _("Error: A fatal internal error occurred, see debug.log for details") : userMessage,
             "", CClientUIInterface::MSG_ERROR);
-        StartShutdown();
         return false;
     }
 
@@ -2296,11 +2315,11 @@ void AlertNotify(const std::string& strMessage, bool fThread)
 #endif
 }
 
-bool fLargeWorkForkFound = false;
 bool fLargeWorkInvalidChainFound = false;
-static CBlockIndex *pindexBestForkTip = NULL;
-static CBlockIndex *pindexBestForkBase = NULL;
 
+// The large-work valid-fork warning (CheckForkWarningConditionsOnNewFork, pindexBestForkTip,
+// pindexBestForkBase, fLargeWorkForkFound) could never fire: it was called with the first block
+// above the fork point only. Removed as Bitcoin Core did in #19905; the invalid-chain warning stays.
 void CheckForkWarningConditions(const CChainParams& chainParams)
 {
     AssertLockHeld(cs_main);
@@ -2309,72 +2328,17 @@ void CheckForkWarningConditions(const CChainParams& chainParams)
     if (IsInitialBlockDownload(chainParams))
         return;
 
-    // If our best fork is no longer within 288 blocks (+/- 12 hours if no one mines it)
-    // of our head, drop it
-    if (pindexBestForkTip && chainActive.Height() - pindexBestForkTip->nHeight >= 288)
-        pindexBestForkTip = NULL;
-
-    if (pindexBestForkTip || (pindexBestInvalid && pindexBestInvalid->nChainWork > chainActive.Tip()->nChainWork + (GetBlockProof(*chainActive.Tip()) * 6)))
+    if (pindexBestInvalid && pindexBestInvalid->nChainWork > chainActive.Tip()->nChainWork + (GetBlockProof(*chainActive.Tip()) * 6))
     {
-        if (!fLargeWorkForkFound && pindexBestForkBase)
-        {
-            std::string warning = std::string("'Warning: Large-work fork detected, forking after block ") +
-                pindexBestForkBase->phashBlock->ToString() + std::string("'");
-            AlertNotify(warning, true);
-        }
-        if (pindexBestForkTip && pindexBestForkBase)
-        {
-            LogPrintf("%s: Warning: Large valid fork found\n  forking the chain at height %d (%s)\n  lasting to height %d (%s).\nChain state database corruption likely.\n", __func__,
-                   pindexBestForkBase->nHeight, pindexBestForkBase->phashBlock->ToString(),
-                   pindexBestForkTip->nHeight, pindexBestForkTip->phashBlock->ToString());
-            fLargeWorkForkFound = true;
-        }
-        else
-        {
-            std::string warning = std::string("Warning: Found invalid chain at least ~6 blocks longer than our best chain.\nChain state database corruption likely.");
-            LogPrintf("%s: %s\n", warning.c_str(), __func__);
-            AlertNotify(warning, true);
-            fLargeWorkInvalidChainFound = true;
-        }
+        std::string warning = std::string("Warning: Found invalid chain at least ~6 blocks longer than our best chain.\nChain state database corruption likely.");
+        LogPrintf("%s: %s\n", __func__, warning.c_str());
+        AlertNotify(warning, true);
+        fLargeWorkInvalidChainFound = true;
     }
     else
     {
-        fLargeWorkForkFound = false;
         fLargeWorkInvalidChainFound = false;
     }
-}
-
-void CheckForkWarningConditionsOnNewFork(CBlockIndex* pindexNewForkTip, const CChainParams& chainParams)
-{
-    AssertLockHeld(cs_main);
-    // If we are on a fork that is sufficiently large, set a warning flag
-    CBlockIndex* pfork = pindexNewForkTip;
-    CBlockIndex* plonger = chainActive.Tip();
-    while (pfork && pfork != plonger)
-    {
-        while (plonger && plonger->nHeight > pfork->nHeight)
-            plonger = plonger->pprev;
-        if (pfork == plonger)
-            break;
-        pfork = pfork->pprev;
-    }
-
-    // We define a condition where we should warn the user about as a fork of at least 7 blocks
-    // with a tip within 72 blocks (+/- 3 hours if no one mines it) of ours
-    // We use 7 blocks rather arbitrarily as it represents just under 10% of sustained network
-    // hash rate operating on the fork.
-    // or a chain that is entirely longer than ours and invalid (note that this should be detected by both)
-    // We define it this way because it allows us to only store the highest fork tip (+ base) which meets
-    // the 7-block condition and from this always have the most-likely-to-cause-warning fork
-    if (pfork && (!pindexBestForkTip || (pindexBestForkTip && pindexNewForkTip->nHeight > pindexBestForkTip->nHeight)) &&
-            pindexNewForkTip->nChainWork - pfork->nChainWork > (GetBlockProof(*pfork) * 7) &&
-            chainActive.Height() - pindexNewForkTip->nHeight < 72)
-    {
-        pindexBestForkTip = pindexNewForkTip;
-        pindexBestForkBase = pfork;
-    }
-
-    CheckForkWarningConditions(chainParams);
 }
 
 // Requires cs_main.
@@ -3769,7 +3733,6 @@ static void PruneBlockIndexCandidates() {
 static bool ActivateBestChainStep(CValidationState& state, const CChainParams& chainparams, CBlockIndex* pindexMostWork, const CBlock* pblock)
 {
     AssertLockHeld(cs_main);
-    bool fInvalidFound = false;
     const CBlockIndex *pindexOldTip = chainActive.Tip();
     const CBlockIndex *pindexFork = chainActive.FindFork(pindexMostWork);
 
@@ -3793,6 +3756,9 @@ static bool ActivateBestChainStep(CValidationState& state, const CChainParams& c
                 pindexFork->phashBlock->GetHex(), pindexFork->nHeight) + "\n\n" +
             _("Please help, human!");
         LogPrintf("*** %s\n", msg);
+        // One fixed line for log monitors.
+        LogPrintf("Reorg bound exceeded: reorg=%d max=%d tip=%d newtip=%d fork=%d; shutting down\n",
+                  reorgLength, MAX_REORG_LENGTH, pindexOldTip->nHeight, pindexMostWork->nHeight, pindexFork->nHeight);
         uiInterface.ThreadSafeMessageBox(msg, "", CClientUIInterface::MSG_ERROR);
         StartShutdown();
         return false;
@@ -3831,7 +3797,6 @@ static bool ActivateBestChainStep(CValidationState& state, const CChainParams& c
                     if (!state.CorruptionPossible())
                         InvalidChainFound(vpindexToConnect.back(), chainparams);
                     state = CValidationState();
-                    fInvalidFound = true;
                     fContinue = false;
                     break;
                 } else {
@@ -3857,10 +3822,7 @@ static bool ActivateBestChainStep(CValidationState& state, const CChainParams& c
     mempool.check(pcoinsTip);
 
     // Callbacks/notifications for a new best chain.
-    if (fInvalidFound)
-        CheckForkWarningConditionsOnNewFork(vpindexToConnect.back(), chainparams);
-    else
-        CheckForkWarningConditions(chainparams);
+    CheckForkWarningConditions(chainparams);
 
     return true;
 }
@@ -5405,6 +5367,9 @@ bool RewindBlockIndex(const CChainParams& chainparams, bool& clearWitnessCaches)
                     pindexRewind->phashBlock->GetHex(), pindexRewind->nHeight) + "\n\n" +
                 _("Please help, human!");
             LogPrintf("*** %s\n", msg);
+            // One fixed line for log monitors.
+            LogPrintf("Reorg bound exceeded: rewind=%d max=%d tip=%d rewindto=%d; shutting down\n",
+                      rewindLength, MAX_REORG_LENGTH, pindexOldTip->nHeight, pindexRewind->nHeight);
             uiInterface.ThreadSafeMessageBox(msg, "", CClientUIInterface::MSG_ERROR);
             StartShutdown();
             return false;
@@ -5895,12 +5860,7 @@ std::string GetWarnings(const std::string& strFor)
         strStatusBar = strMiscWarning;
     }
 
-    if (fLargeWorkForkFound)
-    {
-        nPriority = 2000;
-        strStatusBar = strRPC = _("Warning: The network does not appear to fully agree! Some miners appear to be experiencing issues.");
-    }
-    else if (fLargeWorkInvalidChainFound)
+    if (fLargeWorkInvalidChainFound)
     {
         nPriority = 2000;
         strStatusBar = strRPC = _("Warning: We do not appear to fully agree with our peers! You may need to upgrade, or other nodes may need to upgrade.");

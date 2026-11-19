@@ -127,6 +127,16 @@ const boost::filesystem::path &ZC_GetParamsDir();
 void PrintExceptionContinue(const std::exception *pex, const char* pszThread);
 void ParseParameters(int argc, const char*const argv[]);
 void FileCommit(FILE *fileout);
+
+/**
+ * Report a failed invariant in debug.log and on stderr, commit the log to disk, and abort.
+ * libc's assert writes to stderr only, which a daemon may not keep.
+ */
+[[noreturn]] void ZeroAssertionFailed(const char* expr, const char* file, int line, const char* func);
+
+/** An always-on invariant check for Zero-owned code, as assert but logged first. */
+#define ZERO_ASSERT(expr) \
+    do { if (!(expr)) ZeroAssertionFailed(#expr, __FILE__, __LINE__, __func__); } while (0)
 bool TruncateFile(FILE *file, unsigned int length);
 int RaiseFileDescriptorLimit(int nMinFD);
 void AllocateFileRange(FILE *file, unsigned int offset, unsigned int length);

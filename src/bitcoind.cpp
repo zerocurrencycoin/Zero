@@ -170,6 +170,12 @@ bool AppInit(int argc, char* argv[])
             pid_t sid = setsid();
             if (sid < 0)
                 fprintf(stderr, "Error: setsid() returned %d errno %d\n", sid, errno);
+
+            // Detached, stderr points at the launcher's terminal or nowhere. Keep it in the
+            // datadir so assertion and abort text from inherited code survives a crash.
+            std::string strErrPath = (GetDataDir() / "stderr.log").string();
+            if (freopen(strErrPath.c_str(), "a", stderr) != NULL)
+                setvbuf(stderr, NULL, _IONBF, 0);
         }
 #endif
         SoftSetBoolArg("-server", true);
@@ -193,7 +199,7 @@ bool AppInit(int argc, char* argv[])
     }
     Shutdown();
 
-    return fRet;
+    return fRet && !FatalShutdownRequested();
 }
 
 int main(int argc, char* argv[])

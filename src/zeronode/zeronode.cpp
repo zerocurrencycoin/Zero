@@ -51,7 +51,7 @@ bool GetBlockHash(uint256& hash, int nBlockHeight)
 
     int nBlocksAgo = 0;
     if (nBlockHeight > 0) nBlocksAgo = (chainActive.Tip()->nHeight + 1) - nBlockHeight;
-    assert(nBlocksAgo >= 0);
+    ZERO_ASSERT(nBlocksAgo >= 0);
 
     int n = 0;
     for (unsigned int i = 1; BlockReading && BlockReading->nHeight > 0; i++) {
@@ -63,7 +63,7 @@ bool GetBlockHash(uint256& hash, int nBlockHeight)
         n++;
 
         if (BlockReading->pprev == NULL) {
-            assert(BlockReading);
+            ZERO_ASSERT(BlockReading);
             break;
         }
         BlockReading = BlockReading->pprev;
@@ -289,7 +289,7 @@ int64_t CZeronode::GetLastPaid()
         }
 
         if (BlockReading->pprev == NULL) {
-            assert(BlockReading);
+            ZERO_ASSERT(BlockReading);
             break;
         }
         BlockReading = BlockReading->pprev;
